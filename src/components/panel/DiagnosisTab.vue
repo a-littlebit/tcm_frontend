@@ -1,0 +1,123 @@
+<template>
+  <div class="tab">
+    <div v-if="flags.length" class="flags">
+      <strong>红旗</strong>
+      <p v-for="(flag, index) in flags" :key="index">{{ flag }}</p>
+    </div>
+
+    <template v-if="view && view.top">
+      <h3 class="top">
+        {{ view.top.name }}<span class="tier">{{ tierText(view.top.tier) }}</span>
+      </h3>
+      <p class="muted">
+        证据充分度：{{ view.sufficiency === 'sufficient' ? '充分' : '尚不充分' }}
+        <span v-if="view.confirmed_atoms">· 命中 {{ view.confirmed_atoms }} 项</span>
+      </p>
+
+      <div v-if="view.missing && view.missing.length" class="block">
+        <h4>还缺这些才能确认</h4>
+        <ul>
+          <li v-for="item in view.missing" :key="item">{{ item }}</li>
+        </ul>
+      </div>
+
+      <div v-if="view.candidates && view.candidates.length" class="block">
+        <h4>候选</h4>
+        <div v-for="candidate in view.candidates" :key="candidate.syndrome_id" class="candidate">
+          <span>{{ candidate.name }}</span>
+          <em>{{ tierText(candidate.tier) }} · {{ candidate.score }}</em>
+        </div>
+      </div>
+
+      <div v-if="view.composite" class="block">
+        <h4>复合提示</h4>
+        <p>
+          {{ view.composite.primary_name }} 与 {{ view.composite.secondary_name }}
+          得分接近（差 {{ view.composite.gap }}）{{ view.composite.tie ? '，当前证据无法区分' : '' }}
+        </p>
+        <ul v-if="view.composite.discriminators && view.composite.discriminators.length">
+          <li v-for="item in view.composite.discriminators" :key="item">{{ item }}</li>
+        </ul>
+      </div>
+    </template>
+
+    <p v-else class="muted">
+      还没有辨证结论。录入足够症状后，助理会调用 diagnose。
+    </p>
+  </div>
+</template>
+
+<script setup>
+import { computed } from 'vue'
+
+const props = defineProps({ view: { type: Object, default: null } })
+
+const flags = computed(() => (props.view && props.view.red_flags) || [])
+
+const TIER_TEXT = { confirmed: '已确认', suspected: '疑似', excluded: '不成立' }
+const tierText = (tier) => TIER_TEXT[tier] || tier
+</script>
+
+<style scoped>
+.tab {
+  font-size: 12px;
+}
+
+.top {
+  font-size: 15px;
+  margin: 0 0 4px;
+}
+
+.tier {
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--brand);
+}
+
+.muted {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.block {
+  margin-top: 12px;
+}
+
+h4 {
+  font-size: 12px;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+ul {
+  margin: 0;
+  padding-left: 16px;
+  line-height: 1.7;
+}
+
+.candidate {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.candidate em {
+  font-style: normal;
+  color: var(--muted);
+}
+
+.flags {
+  border: 1px solid #e6b3b3;
+  background: #fbf0f0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  color: var(--warn);
+}
+
+.flags p {
+  margin: 4px 0 0;
+}
+</style>

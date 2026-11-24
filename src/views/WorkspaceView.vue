@@ -17,9 +17,14 @@
           :title="currentTitle"
           @send="send"
         />
-        <section class="panel-slot">
-          <p class="muted">推理面板（Task 18 接入）</p>
-        </section>
+        <InferencePanel class="panel" :snapshot="sessions.snapshot">
+          <template #evidence>
+            <p class="muted">证据面板（Task 19 接入）</p>
+          </template>
+          <template #emr>
+            <p class="muted">病历（Task 21 接入）</p>
+          </template>
+        </InferencePanel>
       </div>
     </main>
 
@@ -33,6 +38,7 @@ import { ElMessage } from 'element-plus'
 import SessionList from '@/components/shell/SessionList.vue'
 import NewSessionDrawer from '@/components/shell/NewSessionDrawer.vue'
 import ChatPanel from '@/components/chat/ChatPanel.vue'
+import InferencePanel from '@/components/panel/InferencePanel.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useSessionsStore } from '@/stores/sessions'
 import { useRunStore } from '@/stores/run'
@@ -135,11 +141,9 @@ async function send(text) {
   border-right: 1px solid var(--line);
 }
 
-.panel-slot {
+.panel {
   flex: 1;
   min-width: 0;
-  padding: 12px 14px;
-  background: var(--panel);
 }
 
 .muted {
