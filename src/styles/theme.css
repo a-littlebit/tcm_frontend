@@ -1,0 +1,31 @@
+:root {
+  --bg: #f5f2ec;
+  --panel: #ffffff;
+  --line: #e3ddd1;
+  --text: #2c2c2a;
+  --muted: #7a756c;
+  --brand: #4f7a46;
+  --warn: #c0392b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  font-size: 14px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d5cec0;
+  border-radius: 4px;
+}
