@@ -31,6 +31,15 @@
               @open-graph="openGraph"
             />
           </template>
+          <template #formula>
+            <div v-if="advice?.formula">
+              <p><b>组成：</b>{{ advice.formula.composition.join('、') }}</p>
+              <p><b>用法：</b>{{ advice.formula.dosage }}</p>
+              <p><b>疗程：</b>{{ advice.formula.course }}</p>
+              <AdvicePanel :session-id="sessions.currentId" />
+            </div>
+            <p v-else class="muted">尚未出方</p>
+          </template>
           <template #emr>
             <EmrTab
               :emr="sessions.snapshot?.emr"
@@ -72,6 +81,8 @@ import PulseConnect from '@/components/inputs/PulseConnect.vue'
 import EmrTab from '@/components/panel/EmrTab.vue'
 import ScaleForm from '@/components/scale/ScaleForm.vue'
 import { getScale, submitScale as postScale } from '@/api/scales'
+import { getAdvice } from '@/api/review'
+import AdvicePanel from '@/components/review/AdvicePanel.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useSessionsStore } from '@/stores/sessions'
 import { useRunStore } from '@/stores/run'
@@ -86,6 +97,7 @@ const pulseOpen = ref(false)
 const templateHtml = ref('')
 const scaleOpen = ref(false)
 const sessionScale = ref(null)
+const advice = ref(null)
 
 const currentTitle = computed(() => {
   const item = sessions.items.find((s) => s.session_id === sessions.currentId)
@@ -108,6 +120,7 @@ function runHooks() {
       try {
         await sessions.reloadSnapshot()
         await sessions.refreshList()
+        await loadAdvice()
       } catch (error) {
         ElMessage.error(error.message)
       }
@@ -134,6 +147,7 @@ onMounted(async () => {
 async function select(sessionId) {
   try {
     await sessions.open(sessionId)
+    await loadAdvice()
     run.reset()
     // 打开时若后端仍在生成，直接挂上进行中的这一轮，不轮询
     if (sessions.snapshot?.busy) await run.attach(sessionId, runHooks())
@@ -164,6 +178,15 @@ function openGraph() {
 
 function askForEmr() {
   send('请生成病历')
+}
+
+async function loadAdvice() {
+  if (!sessions.currentId) return
+  try {
+    advice.value = await getAdvice(sessions.currentId)
+  } catch {
+    advice.value = null
+  }
 }
 
 async function openScale() {

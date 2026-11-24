@@ -12,6 +12,7 @@
       </el-tab-pane>
       <el-tab-pane label="方剂" name="formula">
         <FormulaTab :view="snapshot?.formulas" :ancient="snapshot?.ancient || []" />
+        <slot name="formula" />
       </el-tab-pane>
       <el-tab-pane name="emr">
         <template #label>

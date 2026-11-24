@@ -79,7 +79,7 @@
       :title="`调方建议 · ${adviceVisit?.title || ''}`"
       size="560px"
     >
-      <p class="muted">调方建议面板（Task 18 接入）</p>
+      <AdvicePanel v-if="adviceVisit" :session-id="adviceVisit.session_id" />
     </el-drawer>
 
     <el-drawer v-model="drawer" title="编辑患者资料" size="420px">
@@ -109,6 +109,7 @@ import ScaleResult from '@/components/scale/ScaleResult.vue'
 import { getScale, submitScale as postScale } from '@/api/scales'
 import ConstitutionFlow from '@/components/constitution/ConstitutionFlow.vue'
 import PulseRecordTable from '@/components/review/PulseRecordTable.vue'
+import AdvicePanel from '@/components/review/AdvicePanel.vue'
 import { useConstitutionStore } from '@/stores/constitution'
 
 const route = useRoute()
