@@ -1,10 +1,7 @@
 <template>
   <aside class="list">
-    <header>
-      <span>会话 {{ total }}</span>
-      <button @click="$emit('create')">+ 新建</button>
-    </header>
-    <div v-if="!items.length" class="empty">暂无会话，点「+ 新建」开始</div>
+    <header><span>本次就诊 · 历史会话 {{ total }}</span></header>
+    <div v-if="!items.length" class="empty">暂无会话，回患者详情新建就诊</div>
     <button
       v-for="item in items"
       :key="item.session_id"
@@ -29,7 +26,7 @@
 import { storeToRefs } from 'pinia'
 import { useSessionsStore } from '@/stores/sessions'
 
-defineEmits(['select', 'create'])
+defineEmits(['select'])
 
 const store = useSessionsStore()
 const { items, total, currentId } = storeToRefs(store)

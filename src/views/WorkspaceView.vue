@@ -1,9 +1,14 @@
 <template>
   <div class="workspace">
-    <SessionList @select="select" @create="drawer = true" />
+    <SessionList @select="select" />
 
     <main class="main">
       <div v-if="sessions.currentId" class="visit-tools">
+        <el-button
+          v-if="patientId"
+          link
+          @click="$router.push({ name: 'patient-detail', params: { id: patientId } })"
+        >← {{ patientName || '返回患者' }}</el-button>
         <el-button size="small" @click="openScale">填写疗效量表</el-button>
       </div>
       <div v-if="!sessions.currentId" class="empty">
@@ -55,8 +60,6 @@
       </div>
     </main>
 
-    <NewSessionDrawer v-model="drawer" @created="select" />
-
     <el-drawer v-model="pulseOpen" title="脉象仪" size="560px">
       <PulseConnect @report="handlePulseReport" />
     </el-drawer>
@@ -69,10 +72,9 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { useRoute, useRouter } from 'vue-router'
 import SessionList from '@/components/shell/SessionList.vue'
-import NewSessionDrawer from '@/components/shell/NewSessionDrawer.vue'
+import { ElMessage } from 'element-plus'
 import ChatPanel from '@/components/chat/ChatPanel.vue'
 import InferencePanel from '@/components/panel/InferencePanel.vue'
 import EvidenceTab from '@/components/panel/EvidenceTab.vue'
@@ -89,15 +91,21 @@ import { useRunStore } from '@/stores/run'
 
 const sessions = useSessionsStore()
 const router = useRouter()
+const route = useRoute()
 const run = useRunStore()
 const auth = useAuthStore()
-const drawer = ref(false)
 const unmapped = ref([])
 const pulseOpen = ref(false)
 const templateHtml = ref('')
 const scaleOpen = ref(false)
 const sessionScale = ref(null)
 const advice = ref(null)
+
+const patientId = computed(() => route.params.id || '')
+const patientName = computed(() => {
+  const item = sessions.items.find((s) => s.session_id === sessions.currentId)
+  return item?.patient?.name || ''
+})
 
 const currentTitle = computed(() => {
   const item = sessions.items.find((s) => s.session_id === sessions.currentId)
@@ -138,7 +146,15 @@ onMounted(async () => {
   try {
     if (!auth.user) await auth.loadMe()
     await sessions.refreshList()
-    if (sessions.items.length) await select(sessions.items[0].session_id)
+    if (route.params.sid) {
+      await select(route.params.sid)
+    } else {
+      // 没有 sid 时只选该患者最近一个未完成的会话；没有就留空态
+      const mine = sessions.items.filter(
+        (item) => item.patient?.id === patientId.value && item.stage !== 'completed'
+      )
+      if (mine.length) await select(mine[0].session_id)
+    }
   } catch (error) {
     ElMessage.error(error.message)
   }
