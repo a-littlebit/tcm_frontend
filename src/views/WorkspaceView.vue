@@ -35,6 +35,10 @@
     </main>
 
     <NewSessionDrawer v-model="drawer" @created="select" />
+
+    <el-drawer v-model="pulseOpen" title="脉象仪" size="560px">
+      <PulseConnect @report="handlePulseReport" />
+    </el-drawer>
   </div>
 </template>
 
@@ -46,7 +50,8 @@ import NewSessionDrawer from '@/components/shell/NewSessionDrawer.vue'
 import ChatPanel from '@/components/chat/ChatPanel.vue'
 import InferencePanel from '@/components/panel/InferencePanel.vue'
 import EvidenceTab from '@/components/panel/EvidenceTab.vue'
-import { patchEvidence } from '@/api/sessions'
+import { patchEvidence, postModality } from '@/api/sessions'
+import PulseConnect from '@/components/inputs/PulseConnect.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useSessionsStore } from '@/stores/sessions'
 import { useRunStore } from '@/stores/run'
@@ -117,6 +122,17 @@ async function addEvidence(atomIds) {
     sessions.snapshot = await patchEvidence(sessions.currentId, {
       add: atomIds.map((atom_id) => ({ atom_id, confidence: 1.0 }))
     })
+  } catch (error) {
+    ElMessage.error(error.message)
+  }
+}
+
+async function handlePulseReport(report) {
+  try {
+    const view = await postModality(sessions.currentId, { kind: 'pulse', report })
+    sessions.snapshot = view
+    unmapped.value = view.unmapped || []
+    pulseOpen.value = false
   } catch (error) {
     ElMessage.error(error.message)
   }
