@@ -2,7 +2,7 @@
   <div class="review-entry">
     <header class="head">
       <h1>疗效回溯</h1>
-      <p class="muted">选择一位患者，查看其就诊时间轴与疗效趋势</p>
+      <p class="muted">选择一位患者，查看跨就诊的疗效趋势与对比（只读分析）</p>
     </header>
 
     <div v-if="patients.loading" class="muted">加载中…</div>
@@ -29,20 +29,16 @@ const router = useRouter()
 const patients = usePatientsStore()
 
 function openTimeline(id) {
-  router.push({ name: 'patient-detail', params: { id }, query: { tab: 'timeline' } })
+  router.push({ name: 'review-dashboard', params: { id } })
 }
 
 onMounted(() => {
   patients.refreshList().catch(() => {})
 
-  // 从外部带 patient 参数进来时，直接落到该患者的时间轴
+  // 从外部带 patient 参数进来时，直接落到该患者的回溯分析页
   const patientId = route.query.patient
   if (patientId) {
-    router.replace({
-      name: 'patient-detail',
-      params: { id: patientId },
-      query: { tab: 'timeline' }
-    })
+    router.replace({ name: 'review-dashboard', params: { id: patientId } })
   }
 })
 </script>

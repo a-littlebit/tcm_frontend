@@ -37,6 +37,12 @@ const routes = [
         path: 'review',
         name: 'review',
         component: () => import('@/views/ReviewEntry.vue')
+      },
+      {
+        path: 'review/:id',
+        name: 'review-dashboard',
+        component: () => import('@/views/ReviewDashboard.vue'),
+        props: true
       }
     ]
   }
@@ -60,6 +66,7 @@ router.afterEach((to) => {
     visit: '本次就诊',
     graph: '知识图谱',
     review: '疗效回溯',
+    'review-dashboard': '疗效回溯',
     login: '登录'
   }
   document.title = `${titles[to.name] || '智脉脾胃'} · 医生端`
