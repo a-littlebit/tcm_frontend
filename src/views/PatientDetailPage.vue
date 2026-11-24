@@ -45,7 +45,18 @@
         <p class="muted">体质自检（Task 16 接入）</p>
       </el-tab-pane>
       <el-tab-pane label="量表" name="scale">
-        <p class="muted">历次量表（Task 15 接入）</p>
+        <div v-if="scaleLoading" class="muted">加载中…</div>
+        <div v-else-if="!scaleVisible">
+          <ScaleForm :initial="null" @submit="submitScale" />
+        </div>
+        <div v-else>
+          <ScaleResult :scale="currentScale.scale" />
+          <el-button
+            size="small"
+            style="margin-top: 12px"
+            @click="scaleVisible = false"
+          >重新填写</el-button>
+        </div>
       </el-tab-pane>
       <el-tab-pane label="脉象" name="pulse">
         <p class="muted">脉象记录（Task 17 接入）</p>
@@ -82,6 +93,9 @@ import { pulseIndex } from '@/lib/review/chart'
 import { usePatientsStore } from '@/stores/patients'
 import { useReviewStore } from '@/stores/review'
 import { useSessionsStore } from '@/stores/sessions'
+import ScaleForm from '@/components/scale/ScaleForm.vue'
+import ScaleResult from '@/components/scale/ScaleResult.vue'
+import { getScale, submitScale as postScale } from '@/api/scales'
 
 const route = useRoute()
 const router = useRouter()
@@ -96,6 +110,10 @@ const drawer = ref(false)
 const adviceOpen = ref(false)
 const adviceVisit = ref(null)
 const form = reactive({ name: '', phone: '', past_history: '', allergy: '' })
+
+const scaleVisible = ref(false)
+const scaleLoading = ref(false)
+const currentScale = ref(null)
 
 const scaleValues = computed(() =>
   (review.timeline?.trends.scale || []).map((item) => item.total)
@@ -139,6 +157,34 @@ async function load() {
 
 function onTab() {
   if (tab.value === 'timeline') review.load(patientId.value).catch(() => {})
+  if (tab.value === 'scale') loadScale()
+}
+
+async function loadScale() {
+  // 量表挂就诊：患者详情只展示「最近一次就诊」的那份
+  const latest = review.timeline?.visits?.[0]
+  if (!latest) { scaleVisible.value = false; return }
+  scaleLoading.value = true
+  try {
+    currentScale.value = await getScale(latest.session_id)
+    scaleVisible.value = Boolean(currentScale.value.scale)
+  } catch (error) {
+    ElMessage.error(error.message)
+  } finally {
+    scaleLoading.value = false
+  }
+}
+
+async function submitScale(answers) {
+  const latest = review.timeline?.visits?.[0]
+  if (!latest) return
+  try {
+    currentScale.value = await postScale(latest.session_id, answers)
+    scaleVisible.value = true
+    await review.load(patientId.value)
+  } catch (error) {
+    ElMessage.error(error.message)
+  }
 }
 
 async function savePatient() {

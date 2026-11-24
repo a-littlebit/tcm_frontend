@@ -3,6 +3,9 @@
     <SessionList @select="select" @create="drawer = true" />
 
     <main class="main">
+      <div v-if="sessions.currentId" class="visit-tools">
+        <el-button size="small" @click="openScale">填写疗效量表</el-button>
+      </div>
       <div v-if="!sessions.currentId" class="empty">
         <h2>开始一次门诊</h2>
         <p>左侧点「+ 新建」，选一位患者，然后描述他/她的症状。</p>
@@ -48,6 +51,10 @@
     <el-drawer v-model="pulseOpen" title="脉象仪" size="560px">
       <PulseConnect @report="handlePulseReport" />
     </el-drawer>
+
+    <el-drawer v-model="scaleOpen" title="疗效评估（44 题）" size="720px">
+      <ScaleForm :initial="sessionScale?.scale" @submit="submitSessionScale" />
+    </el-drawer>
   </div>
 </template>
 
@@ -63,6 +70,8 @@ import EvidenceTab from '@/components/panel/EvidenceTab.vue'
 import { patchEvidence, postModality } from '@/api/sessions'
 import PulseConnect from '@/components/inputs/PulseConnect.vue'
 import EmrTab from '@/components/panel/EmrTab.vue'
+import ScaleForm from '@/components/scale/ScaleForm.vue'
+import { getScale, submitScale as postScale } from '@/api/scales'
 import { useAuthStore } from '@/stores/auth'
 import { useSessionsStore } from '@/stores/sessions'
 import { useRunStore } from '@/stores/run'
@@ -75,6 +84,8 @@ const drawer = ref(false)
 const unmapped = ref([])
 const pulseOpen = ref(false)
 const templateHtml = ref('')
+const scaleOpen = ref(false)
+const sessionScale = ref(null)
 
 const currentTitle = computed(() => {
   const item = sessions.items.find((s) => s.session_id === sessions.currentId)
@@ -155,6 +166,26 @@ function askForEmr() {
   send('请生成病历')
 }
 
+async function openScale() {
+  if (!sessions.currentId) return
+  try {
+    sessionScale.value = await getScale(sessions.currentId)
+    scaleOpen.value = true
+  } catch (error) {
+    ElMessage.error(error.message)
+  }
+}
+
+async function submitSessionScale(answers) {
+  try {
+    await postScale(sessions.currentId, answers)
+    scaleOpen.value = false
+    ElMessage.success('量表已保存')
+  } catch (error) {
+    ElMessage.error(error.message)
+  }
+}
+
 function onEmrSaved(view) {
   sessions.snapshot = view
 }
@@ -194,6 +225,8 @@ async function removeEvidence(atomId) {
   min-width: 0;
 }
 
+.visit-tools { position: absolute; top: 8px; right: 16px; z-index: 2; }
+.workspace { position: relative; }
 .empty {
   margin: auto;
   text-align: center;
