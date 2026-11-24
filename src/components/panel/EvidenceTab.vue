@@ -5,6 +5,7 @@
       <el-button size="small" @click="open('舌象')">舌象原子</el-button>
       <el-button size="small" @click="open('脉象')">脉象原子</el-button>
       <el-button size="small" @click="$emit('connect-pulse')">连接仪器</el-button>
+      <el-button size="small" @click="$emit('open-graph')">在图谱中查看</el-button>
     </div>
 
     <div v-for="group in groups" :key="group.axis" class="group">
@@ -51,7 +52,7 @@ const props = defineProps({
   evidence: { type: Array, default: () => [] },
   unmapped: { type: Array, default: () => [] }
 })
-const emit = defineEmits(['add', 'remove', 'connect-pulse'])
+const emit = defineEmits(['add', 'remove', 'connect-pulse', 'open-graph'])
 
 const pickerOpen = ref(false)
 const pickerAxis = ref('')

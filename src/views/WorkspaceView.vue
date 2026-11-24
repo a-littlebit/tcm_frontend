@@ -25,6 +25,7 @@
               @add="addEvidence"
               @remove="removeEvidence"
               @connect-pulse="pulseOpen = true"
+              @open-graph="openGraph"
             />
           </template>
           <template #emr>
@@ -52,6 +53,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import SessionList from '@/components/shell/SessionList.vue'
 import NewSessionDrawer from '@/components/shell/NewSessionDrawer.vue'
@@ -66,6 +68,7 @@ import { useSessionsStore } from '@/stores/sessions'
 import { useRunStore } from '@/stores/run'
 
 const sessions = useSessionsStore()
+const router = useRouter()
 const run = useRunStore()
 const auth = useAuthStore()
 const drawer = ref(false)
@@ -141,6 +144,11 @@ async function addEvidence(atomIds) {
   } catch (error) {
     ElMessage.error(error.message)
   }
+}
+
+function openGraph() {
+  if (!sessions.currentId) return
+  router.push({ name: 'graph', query: { session_id: sessions.currentId } })
 }
 
 function askForEmr() {
