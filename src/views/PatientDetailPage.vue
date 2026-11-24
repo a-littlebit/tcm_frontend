@@ -42,7 +42,15 @@
         </template>
       </el-tab-pane>
       <el-tab-pane label="体质" name="constitution">
-        <p class="muted">体质自检（Task 16 接入）</p>
+        <ConstitutionFlow v-if="patientId" :patient-id="patientId" />
+        <div v-if="constitution.history.length" class="history-list">
+          <h4>历次自检</h4>
+          <div v-for="row in constitution.history" :key="row.id" class="row">
+            <span>{{ short(row.assessed_at) }}</span>
+            <span>{{ row.conclusion }} {{ row.subtype }}</span>
+            <span>{{ row.total_score }} 分</span>
+          </div>
+        </div>
       </el-tab-pane>
       <el-tab-pane label="量表" name="scale">
         <div v-if="scaleLoading" class="muted">加载中…</div>
@@ -96,6 +104,8 @@ import { useSessionsStore } from '@/stores/sessions'
 import ScaleForm from '@/components/scale/ScaleForm.vue'
 import ScaleResult from '@/components/scale/ScaleResult.vue'
 import { getScale, submitScale as postScale } from '@/api/scales'
+import ConstitutionFlow from '@/components/constitution/ConstitutionFlow.vue'
+import { useConstitutionStore } from '@/stores/constitution'
 
 const route = useRoute()
 const router = useRouter()
@@ -114,6 +124,7 @@ const form = reactive({ name: '', phone: '', past_history: '', allergy: '' })
 const scaleVisible = ref(false)
 const scaleLoading = ref(false)
 const currentScale = ref(null)
+const constitution = useConstitutionStore()
 
 const scaleValues = computed(() =>
   (review.timeline?.trends.scale || []).map((item) => item.total)
@@ -158,6 +169,9 @@ async function load() {
 function onTab() {
   if (tab.value === 'timeline') review.load(patientId.value).catch(() => {})
   if (tab.value === 'scale') loadScale()
+  if (tab.value === 'constitution') {
+    constitution.loadHistory(patientId.value).catch(() => {})
+  }
 }
 
 async function loadScale() {
@@ -218,6 +232,8 @@ function openAdvice(visit) {
   adviceOpen.value = true
 }
 
+const short = (value) => String(value || '').slice(0, 10)
+
 onMounted(load)
 </script>
 
@@ -233,4 +249,7 @@ onMounted(load)
 .trends { width: 260px; display: flex; flex-direction: column; gap: 10px; }
 .constitution { font-size: 12px; color: var(--muted); }
 .muted { color: var(--muted); font-size: 13px; }
+.history-list { margin-top: 20px; }
+.history-list h4 { font-size: 13px; color: var(--muted); }
+.history-list .row { display: flex; gap: 14px; font-size: 12px; padding: 4px 0; }
 </style>
