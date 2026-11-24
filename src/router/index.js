@@ -13,8 +13,20 @@ const routes = [
     children: [
       {
         path: '',
-        name: 'workspace',
-        component: () => import('@/views/WorkspaceView.vue')
+        name: 'patients',
+        component: () => import('@/views/PatientListPage.vue')
+      },
+      {
+        path: 'patients/:id',
+        name: 'patient-detail',
+        component: () => import('@/views/PatientDetailPage.vue'),
+        props: true
+      },
+      {
+        path: 'patients/:id/visit/:sid',
+        name: 'visit',
+        component: () => import('@/views/WorkspaceView.vue'),
+        props: true
       },
       {
         path: 'graph',
@@ -22,14 +34,9 @@ const routes = [
         component: () => import('@/views/GraphPage.vue')
       },
       {
-        path: 'health',
-        name: 'health',
-        component: () => import('@/views/HealthPage.vue')
-      },
-      {
         path: 'review',
         name: 'review',
-        component: () => import('@/views/ReviewPage.vue')
+        component: () => import('@/views/ReviewEntry.vue')
       }
     ]
   }
@@ -48,9 +55,10 @@ router.beforeEach((to) => {
 
 router.afterEach((to) => {
   const titles = {
-    workspace: '会话',
+    patients: '患者',
+    'patient-detail': '患者详情',
+    visit: '本次就诊',
     graph: '知识图谱',
-    health: '健康管理',
     review: '疗效回溯',
     login: '登录'
   }
