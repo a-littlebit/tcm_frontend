@@ -36,9 +36,13 @@ import DiagnosisTab from './DiagnosisTab.vue'
 import FormulaTab from './FormulaTab.vue'
 import TraceTab from './TraceTab.vue'
 
-defineProps({ snapshot: { type: Object, default: null } })
+const props = defineProps({
+  snapshot: { type: Object, default: null },
+  initialTab: { type: String, default: 'evidence' }
+})
 
-const tab = ref('evidence')
+// 外部可指定打开的页签（例如从时间轴「查看病历」直接落到 emr）
+const tab = ref(props.initialTab)
 </script>
 
 <style scoped>

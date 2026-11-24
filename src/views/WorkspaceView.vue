@@ -25,7 +25,11 @@
           :title="currentTitle"
           @send="send"
         />
-        <InferencePanel class="panel" :snapshot="sessions.snapshot">
+        <InferencePanel
+          class="panel"
+          :snapshot="sessions.snapshot"
+          :initial-tab="route.query.tab || 'evidence'"
+        >
           <template #evidence>
             <EvidenceTab
               :evidence="sessions.snapshot?.evidence || []"

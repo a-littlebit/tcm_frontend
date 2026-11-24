@@ -25,6 +25,7 @@
                 :key="visit.session_id"
                 :visit="visit"
                 @continue="openVisit"
+                @emr="openEmr"
                 @advice="openAdvice"
               />
               <el-empty v-if="!review.timeline.visits.length" description="还没有就诊" />
@@ -229,6 +230,14 @@ function openVisit(visit) {
   router.push({
     name: 'visit',
     params: { id: patientId.value, sid: visit.session_id }
+  })
+}
+
+function openEmr(visit) {
+  router.push({
+    name: 'visit',
+    params: { id: patientId.value, sid: visit.session_id },
+    query: { tab: 'emr' }
   })
 }
 
