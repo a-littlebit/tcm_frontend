@@ -28,8 +28,8 @@ const auth = useAuthStore()
 
 const items = [
   { to: '/', label: '患者', icon: '◉' },
-  { to: '/graph', label: '图谱', icon: '◈' },
-  { to: '/review', label: '回溯', icon: '◔' }
+  { to: '/review', label: '回溯', icon: '◔' },
+  { to: '/graph', label: '图谱', icon: '◈' }
 ]
 
 const active = computed(() => route.path)
