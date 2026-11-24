@@ -28,7 +28,15 @@
             />
           </template>
           <template #emr>
-            <p class="muted">病历（Task 21 接入）</p>
+            <EmrTab
+              :emr="sessions.snapshot?.emr"
+              :patient="sessions.snapshot?.patient"
+              :doctor="auth.user"
+              :template-html="templateHtml"
+              :session-id="sessions.currentId"
+              @ask="askForEmr"
+              @saved="onEmrSaved"
+            />
           </template>
         </InferencePanel>
       </div>
@@ -52,6 +60,7 @@ import InferencePanel from '@/components/panel/InferencePanel.vue'
 import EvidenceTab from '@/components/panel/EvidenceTab.vue'
 import { patchEvidence, postModality } from '@/api/sessions'
 import PulseConnect from '@/components/inputs/PulseConnect.vue'
+import EmrTab from '@/components/panel/EmrTab.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useSessionsStore } from '@/stores/sessions'
 import { useRunStore } from '@/stores/run'
@@ -62,6 +71,7 @@ const auth = useAuthStore()
 const drawer = ref(false)
 const unmapped = ref([])
 const pulseOpen = ref(false)
+const templateHtml = ref('')
 
 const currentTitle = computed(() => {
   const item = sessions.items.find((s) => s.session_id === sessions.currentId)
@@ -92,6 +102,12 @@ function runHooks() {
 }
 
 onMounted(async () => {
+  try {
+    const response = await fetch('/emr_template.html', { cache: 'no-cache' })
+    templateHtml.value = response.ok ? await response.text() : ''
+  } catch {
+    templateHtml.value = ''
+  }
   try {
     if (!auth.user) await auth.loadMe()
     await sessions.refreshList()
@@ -125,6 +141,14 @@ async function addEvidence(atomIds) {
   } catch (error) {
     ElMessage.error(error.message)
   }
+}
+
+function askForEmr() {
+  send('请生成病历')
+}
+
+function onEmrSaved(view) {
+  sessions.snapshot = view
 }
 
 async function handlePulseReport(report) {
