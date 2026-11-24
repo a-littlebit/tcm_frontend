@@ -1,6 +1,13 @@
 <template>
   <div class="tab">
     <div class="actions">
+      <el-button
+        v-if="tongueAvailable"
+        size="small"
+        type="primary"
+        plain
+        @click="$emit('open-tongue')"
+      >舌象识别</el-button>
       <el-button size="small" @click="open('')">+ 添加</el-button>
       <el-button size="small" @click="open('舌象')">舌象原子</el-button>
       <el-button size="small" @click="open('脉象')">脉象原子</el-button>
@@ -50,9 +57,10 @@ import AtomPicker from '@/components/inputs/AtomPicker.vue'
 
 const props = defineProps({
   evidence: { type: Array, default: () => [] },
-  unmapped: { type: Array, default: () => [] }
+  unmapped: { type: Array, default: () => [] },
+  tongueAvailable: { type: Boolean, default: false }
 })
-const emit = defineEmits(['add', 'remove', 'connect-pulse', 'open-graph'])
+const emit = defineEmits(['add', 'remove', 'connect-pulse', 'open-graph', 'open-tongue'])
 
 const pickerOpen = ref(false)
 const pickerAxis = ref('')

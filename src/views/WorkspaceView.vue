@@ -34,10 +34,12 @@
             <EvidenceTab
               :evidence="sessions.snapshot?.evidence || []"
               :unmapped="unmapped"
+              :tongue-available="capabilities.tongueReady"
               @add="addEvidence"
               @remove="removeEvidence"
               @connect-pulse="pulseOpen = true"
               @open-graph="openGraph"
+              @open-tongue="tongueOpen = true"
             />
           </template>
           <template #formula>
@@ -68,6 +70,14 @@
       <PulseConnect @report="handlePulseReport" />
     </el-drawer>
 
+    <el-drawer v-model="tongueOpen" title="舌象识别" size="520px">
+      <TongueCapture
+        v-if="sessions.currentId"
+        :session-id="sessions.currentId"
+        @done="onTongueDone"
+      />
+    </el-drawer>
+
     <el-drawer v-model="scaleOpen" title="疗效评估（44 题）" size="720px">
       <ScaleForm :initial="sessionScale?.scale" @submit="submitSessionScale" />
     </el-drawer>
@@ -84,12 +94,14 @@ import InferencePanel from '@/components/panel/InferencePanel.vue'
 import EvidenceTab from '@/components/panel/EvidenceTab.vue'
 import { patchEvidence, postModality } from '@/api/sessions'
 import PulseConnect from '@/components/inputs/PulseConnect.vue'
+import TongueCapture from '@/components/inputs/TongueCapture.vue'
 import EmrTab from '@/components/panel/EmrTab.vue'
 import ScaleForm from '@/components/scale/ScaleForm.vue'
 import { getScale, submitScale as postScale } from '@/api/scales'
 import { getAdvice } from '@/api/review'
 import AdvicePanel from '@/components/review/AdvicePanel.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useCapabilitiesStore } from '@/stores/capabilities'
 import { useSessionsStore } from '@/stores/sessions'
 import { useRunStore } from '@/stores/run'
 
@@ -98,8 +110,10 @@ const router = useRouter()
 const route = useRoute()
 const run = useRunStore()
 const auth = useAuthStore()
+const capabilities = useCapabilitiesStore()
 const unmapped = ref([])
 const pulseOpen = ref(false)
+const tongueOpen = ref(false)
 const templateHtml = ref('')
 const scaleOpen = ref(false)
 const sessionScale = ref(null)
@@ -231,6 +245,11 @@ async function submitSessionScale(answers) {
 
 function onEmrSaved(view) {
   sessions.snapshot = view
+}
+
+function onTongueDone(view) {
+  sessions.snapshot = view
+  tongueOpen.value = false
 }
 
 async function handlePulseReport(report) {
