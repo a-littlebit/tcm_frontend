@@ -67,7 +67,10 @@
         </div>
       </el-tab-pane>
       <el-tab-pane label="脉象" name="pulse">
-        <p class="muted">脉象记录（Task 17 接入）</p>
+        <PulseRecordTable
+          v-if="patientId && tab === 'pulse'"
+          :patient-id="patientId"
+        />
       </el-tab-pane>
     </el-tabs>
 
@@ -105,6 +108,7 @@ import ScaleForm from '@/components/scale/ScaleForm.vue'
 import ScaleResult from '@/components/scale/ScaleResult.vue'
 import { getScale, submitScale as postScale } from '@/api/scales'
 import ConstitutionFlow from '@/components/constitution/ConstitutionFlow.vue'
+import PulseRecordTable from '@/components/review/PulseRecordTable.vue'
 import { useConstitutionStore } from '@/stores/constitution'
 
 const route = useRoute()
