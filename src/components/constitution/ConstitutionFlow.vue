@@ -4,17 +4,20 @@
       <el-tag type="success">自检完成</el-tag>
       <h2>{{ advice.title }}</h2>
       <p class="principle">{{ advice.principle }}</p>
-      <el-collapse>
-        <el-collapse-item title="食疗建议" name="diet">
+      <div class="advice-sections">
+        <details class="advice-section">
+          <summary>食疗建议</summary>
           <ul><li v-for="(item, i) in advice.diet" :key="i">{{ item }}</li></ul>
-        </el-collapse-item>
-        <el-collapse-item title="理疗与运动" name="physio">
+        </details>
+        <details class="advice-section">
+          <summary>理疗与运动</summary>
           <ul><li v-for="(item, i) in advice.physio" :key="i">{{ item }}</li></ul>
-        </el-collapse-item>
-        <el-collapse-item title="生活禁忌" name="taboo">
+        </details>
+        <details class="advice-section">
+          <summary>生活禁忌</summary>
           <ul><li v-for="(item, i) in advice.taboo" :key="i">{{ item }}</li></ul>
-        </el-collapse-item>
-      </el-collapse>
+        </details>
+      </div>
       <el-button size="small" style="margin-top: 12px" @click="restart">重新自检</el-button>
     </div>
 
@@ -24,13 +27,16 @@
         <el-tag size="small">{{ stepLabel }}</el-tag>
       </div>
       <h3>{{ store.step.question.title }}</h3>
-      <el-radio-group
-        :model-value="store.answers[store.step.question.key]"
-        @change="choose"
-      >
-        <el-radio label="yes">是</el-radio>
-        <el-radio label="no">否</el-radio>
-      </el-radio-group>
+        <el-radio-group
+          :model-value="store.answers[store.step.question.key]"
+          @change="choose"
+        >
+          <el-radio
+            v-for="option in store.step.question.options"
+            :key="option.value"
+            :value="option.value"
+          >{{ option.label }}</el-radio>
+        </el-radio-group>
       <div class="nav">
         <el-button size="small" :disabled="!store.order.length" @click="back">
           ← 上一题
@@ -94,6 +100,36 @@ onMounted(() => store.loadHistory(props.patientId).catch(() => {}))
 </script>
 
 <style scoped>
+.advice-sections { margin: 12px 0; }
+.advice-section {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.advice-section summary {
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+}
+.advice-section summary::-webkit-details-marker { display: none; }
+.advice-section summary::before {
+  content: 'B6';
+  color: var(--brand);
+  font-size: 11px;
+  transition: transform .15s ease;
+}
+.advice-section[open] summary::before { transform: rotate(90deg); }
+.advice-section summary:hover { background: #f7faf4; }
+.advice-section ul { margin: 0; padding: 0 16px 12px 34px; }
 .result h2 { font-size: 17px; margin: 12px 0; }
 .principle { font-size: 13px; color: var(--muted); line-height: 1.7; }
 li { font-size: 13px; color: var(--text); line-height: 1.8; }
