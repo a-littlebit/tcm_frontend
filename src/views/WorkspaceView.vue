@@ -7,14 +7,16 @@
         <h2>开始一次门诊</h2>
         <p>左侧点「+ 新建」，选一位患者，然后描述他/她的症状。</p>
       </div>
+
       <div v-else class="pane">
-        <section class="chat-slot">
-          <header class="head">
-            <span>{{ currentTitle }}</span>
-            <span class="stage">{{ sessions.snapshot?.stage }}</span>
-          </header>
-          <p class="muted">对话区（Task 17）</p>
-        </section>
+        <ChatPanel
+          class="chat"
+          :snapshot="sessions.snapshot"
+          :run="run.run"
+          :busy="sessions.busy"
+          :title="currentTitle"
+          @send="send"
+        />
         <section class="panel-slot">
           <p class="muted">推理面板（Task 18 接入）</p>
         </section>
@@ -30,10 +32,13 @@ import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import SessionList from '@/components/shell/SessionList.vue'
 import NewSessionDrawer from '@/components/shell/NewSessionDrawer.vue'
+import ChatPanel from '@/components/chat/ChatPanel.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useSessionsStore } from '@/stores/sessions'
+import { useRunStore } from '@/stores/run'
 
 const sessions = useSessionsStore()
+const run = useRunStore()
 const auth = useAuthStore()
 const drawer = ref(false)
 
@@ -41,6 +46,29 @@ const currentTitle = computed(() => {
   const item = sessions.items.find((s) => s.session_id === sessions.currentId)
   return item?.patient?.name || item?.title || '未命名会话'
 })
+
+let refreshTimer = null
+
+function scheduleRefresh() {
+  clearTimeout(refreshTimer)
+  refreshTimer = setTimeout(() => {
+    sessions.reloadSnapshot().catch(() => {})
+  }, 300)
+}
+
+function runHooks() {
+  return {
+    onStateChanged: scheduleRefresh,
+    onDone: async () => {
+      try {
+        await sessions.reloadSnapshot()
+        await sessions.refreshList()
+      } catch (error) {
+        ElMessage.error(error.message)
+      }
+    }
+  }
+}
 
 onMounted(async () => {
   try {
@@ -55,9 +83,17 @@ onMounted(async () => {
 async function select(sessionId) {
   try {
     await sessions.open(sessionId)
+    run.reset()
+    // 打开时若后端仍在生成，直接挂上进行中的这一轮，不轮询
+    if (sessions.snapshot?.busy) await run.attach(sessionId, runHooks())
   } catch (error) {
     ElMessage.error(error.message)
   }
+}
+
+async function send(text) {
+  if (!sessions.currentId) return
+  await run.send(sessions.currentId, text, runHooks())
 }
 </script>
 
@@ -79,6 +115,7 @@ async function select(sessionId) {
   text-align: center;
   color: var(--muted);
   font-size: 13px;
+  line-height: 1.8;
 }
 
 .empty h2 {
@@ -93,29 +130,16 @@ async function select(sessionId) {
   min-width: 0;
 }
 
-.chat-slot {
+.chat {
   flex: 0 0 52%;
   border-right: 1px solid var(--line);
-  background: #faf8f4;
-  padding: 12px 14px;
 }
 
 .panel-slot {
   flex: 1;
+  min-width: 0;
   padding: 12px 14px;
   background: var(--panel);
-}
-
-.head {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  margin-bottom: 8px;
-}
-
-.stage {
-  font-size: 11px;
-  color: var(--muted);
 }
 
 .muted {
