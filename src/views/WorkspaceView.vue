@@ -19,7 +19,13 @@
         />
         <InferencePanel class="panel" :snapshot="sessions.snapshot">
           <template #evidence>
-            <p class="muted">证据面板（Task 19 接入）</p>
+            <EvidenceTab
+              :evidence="sessions.snapshot?.evidence || []"
+              :unmapped="unmapped"
+              @add="addEvidence"
+              @remove="removeEvidence"
+              @connect-pulse="pulseOpen = true"
+            />
           </template>
           <template #emr>
             <p class="muted">病历（Task 21 接入）</p>
@@ -39,6 +45,8 @@ import SessionList from '@/components/shell/SessionList.vue'
 import NewSessionDrawer from '@/components/shell/NewSessionDrawer.vue'
 import ChatPanel from '@/components/chat/ChatPanel.vue'
 import InferencePanel from '@/components/panel/InferencePanel.vue'
+import EvidenceTab from '@/components/panel/EvidenceTab.vue'
+import { patchEvidence } from '@/api/sessions'
 import { useAuthStore } from '@/stores/auth'
 import { useSessionsStore } from '@/stores/sessions'
 import { useRunStore } from '@/stores/run'
@@ -47,6 +55,8 @@ const sessions = useSessionsStore()
 const run = useRunStore()
 const auth = useAuthStore()
 const drawer = ref(false)
+const unmapped = ref([])
+const pulseOpen = ref(false)
 
 const currentTitle = computed(() => {
   const item = sessions.items.find((s) => s.session_id === sessions.currentId)
@@ -100,6 +110,26 @@ async function select(sessionId) {
 async function send(text) {
   if (!sessions.currentId) return
   await run.send(sessions.currentId, text, runHooks())
+}
+
+async function addEvidence(atomIds) {
+  try {
+    sessions.snapshot = await patchEvidence(sessions.currentId, {
+      add: atomIds.map((atom_id) => ({ atom_id, confidence: 1.0 }))
+    })
+  } catch (error) {
+    ElMessage.error(error.message)
+  }
+}
+
+async function removeEvidence(atomId) {
+  try {
+    sessions.snapshot = await patchEvidence(sessions.currentId, {
+      remove: [{ atom_id: atomId, reason: '医生删除' }]
+    })
+  } catch (error) {
+    ElMessage.error(error.message)
+  }
 }
 </script>
 
