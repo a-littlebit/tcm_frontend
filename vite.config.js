@@ -10,8 +10,9 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': { target: 'http://localhost:8000', changeOrigin: true },
-      '/healthz': { target: 'http://localhost:8000', changeOrigin: true }
+      // 指向舌象客户端（8765），由它再反代到推理后端；这样开发时也走本地舌象接口
+      '/api': { target: 'http://127.0.0.1:8765', changeOrigin: true },
+      '/healthz': { target: 'http://127.0.0.1:8765', changeOrigin: true }
     }
   },
   test: { environment: 'node', include: ['src/**/*.test.js'] }
