@@ -13,7 +13,6 @@
           placeholder="输入症状原话或关键词，如：心里一烦、胃那块就堵"
           maxlength="200"
         />
-        <p v-if="searchMode" class="hint">含常驻修饰原子，未命中的项也会列出</p>
       </div>
 
       <div v-if="!searchMode" class="axes">
@@ -187,12 +186,6 @@ function confirm() {
 
 .search {
   width: 100%;
-}
-
-.hint {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 11px;
 }
 
 .axes {
