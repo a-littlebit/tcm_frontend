@@ -16,3 +16,7 @@ export function atomsOfAxis(axes, axis) {
 export function clearCatalogCache() {
   cache = null
 }
+
+// signal 来自 AbortController：输入防抖时取消在途请求
+export const searchAtoms = (q, top_k = 20, signal) =>
+  http.get('/catalog/atoms/search', { params: { q, top_k }, signal })
