@@ -33,6 +33,7 @@
           <template #evidence>
             <EvidenceTab
               :evidence="sessions.snapshot?.evidence || []"
+              :mentions="sessions.snapshot?.other_mentions || []"
               :unmapped="unmapped"
               :tongue-available="capabilities.tongueReady"
               @add="addEvidence"

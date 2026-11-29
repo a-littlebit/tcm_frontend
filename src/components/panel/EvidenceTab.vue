@@ -38,6 +38,14 @@
       </div>
     </div>
 
+    <div v-if="mentions.length" class="group mentions">
+      <h4>原文摘录<span class="count">{{ mentions.length }}</span></h4>
+      <p class="muted small">患者表述，未能对应到知识库原子；只用于红旗校验与留档，不参与辨证。</p>
+      <div v-for="item in mentions" :key="item.mention_id" class="mention">
+        <span>{{ item.text }}</span>
+      </div>
+    </div>
+
     <p v-if="unmapped.length" class="warn">
       未识别的脉象名：{{ unmapped.join('、') }}
     </p>
@@ -57,6 +65,7 @@ import AtomPicker from '@/components/inputs/AtomPicker.vue'
 
 const props = defineProps({
   evidence: { type: Array, default: () => [] },
+  mentions: { type: Array, default: () => [] },
   unmapped: { type: Array, default: () => [] },
   tongueAvailable: { type: Boolean, default: false }
 })
@@ -191,6 +200,17 @@ h4 {
 }
 
 .muted {
+  color: var(--muted);
+}
+
+.mentions .small {
+  font-size: 10px;
+  margin: 0 0 4px;
+}
+
+.mention {
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--line);
   color: var(--muted);
 }
 
