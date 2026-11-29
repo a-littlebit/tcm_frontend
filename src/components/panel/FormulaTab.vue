@@ -23,17 +23,20 @@
         <h4>注意</h4>
         <p v-for="item in view.warnings" :key="item">{{ item }}</p>
       </div>
-
-      <div v-if="ancient.length" class="block">
-        <h4>古籍佐证</h4>
-        <p v-for="item in ancient" :key="item.name">
-          {{ item.name }}《{{ item.source }}》
-          <em>{{ directionText(item.direction) }}</em>
-        </p>
-      </div>
     </template>
 
-    <p v-else class="muted">还没有方剂结论。证据充分后，助理会调用 recommend_formulas。</p>
+    <div v-if="ancient.length" class="block ancient">
+      <h4>典籍参考<span class="hint">相似推荐，非治疗建议</span></h4>
+      <div v-for="item in ancient" :key="item.name" class="ancient-row">
+        <p class="name">{{ item.name }}<span v-if="item.source">《{{ item.source }}》</span></p>
+        <p v-if="item.function" class="muted">{{ item.function }}</p>
+        <p v-if="item.composition_raw" class="muted small">组成：{{ item.composition_raw }}</p>
+        <p v-if="item.usage" class="muted small">用法：{{ item.usage }}</p>
+      </div>
+      <p class="muted small">原文剂量未校订，不可直接照用。</p>
+    </div>
+
+    <p v-if="!(view && (view.primary || (view.backup && view.backup.length)))" class="muted">还没有方剂结论。证据充分后，助理会调用 recommend_formulas。</p>
   </div>
 </template>
 
@@ -42,9 +45,6 @@ defineProps({
   view: { type: Object, default: null },
   ancient: { type: Array, default: () => [] }
 })
-
-const DIRECTION_TEXT = { support: '同向佐证', opposite: '反向参考', unknown: '参考' }
-const directionText = (direction) => DIRECTION_TEXT[direction] || '参考'
 </script>
 
 <style scoped>
@@ -87,6 +87,19 @@ h4 {
 
 em {
   font-style: normal;
+  color: var(--muted);
+}
+
+.ancient-row {
+  border-bottom: 1px dashed var(--line);
+  padding: 4px 0;
+}
+.ancient-row .name {
+  margin: 0;
+}
+.hint {
+  margin-left: 6px;
+  font-size: 10px;
   color: var(--muted);
 }
 </style>
