@@ -1,6 +1,6 @@
 <template>
   <div class="tab">
-    <template v-if="view && (view.primary || (view.backup && view.backup.length))">
+    <template v-if="hasFormula">
       <div v-if="view.primary" class="primary">
         <h3>{{ view.primary }}</h3>
         <p class="muted">证型：{{ view.syndrome }} · {{ view.tier }}</p>
@@ -36,15 +36,22 @@
       <p class="muted small">原文剂量未校订，不可直接照用。</p>
     </div>
 
-    <p v-if="!(view && (view.primary || (view.backup && view.backup.length)))" class="muted">还没有方剂结论。证据充分后，助理会调用 recommend_formulas。</p>
+    <p v-if="!hasFormula" class="muted">还没有方剂结论。证据充分后，助理会调用 recommend_formulas。</p>
   </div>
 </template>
 
 <script setup>
-defineProps({
+import { computed } from 'vue'
+
+const props = defineProps({
   view: { type: Object, default: null },
   ancient: { type: Array, default: () => [] }
 })
+
+// 「有方剂结论」与「无方剂结论」两处判断必须同源，收成一个 computed。
+const hasFormula = computed(() =>
+  Boolean(props.view && (props.view.primary || (props.view.backup && props.view.backup.length)))
+)
 </script>
 
 <style scoped>
@@ -83,11 +90,6 @@ h4 {
 
 .warn {
   color: #a36a00;
-}
-
-em {
-  font-style: normal;
-  color: var(--muted);
 }
 
 .ancient-row {
