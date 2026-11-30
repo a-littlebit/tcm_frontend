@@ -1,6 +1,7 @@
 <template>
   <section class="panel">
     <StageBar :stage="snapshot?.stage || 'created'" :frozen="snapshot?.frozen" />
+    <div class="tabs-shell">
     <el-tabs v-model="tab" class="tabs">
       <el-tab-pane label="证据" name="evidence">
         <slot name="evidence">
@@ -25,11 +26,12 @@
       <el-tab-pane label="轨迹" name="trace">
         <TraceTab :messages="snapshot?.messages || []" />
       </el-tab-pane>
-      <div class="panel-tools">
-        <el-button link @click="$emit('back-patient')">← {{ patientName || '返回患者' }}</el-button>
-        <el-button size="small" @click="$emit('open-scale')">填写疗效量表</el-button>
-      </div>
     </el-tabs>
+    <div class="panel-tools">
+      <el-button size="small" @click="$emit('back-patient')">← {{ patientName || '返回患者' }}</el-button>
+      <el-button size="small" @click="$emit('open-scale')">填写疗效量表</el-button>
+    </div>
+    </div>
   </section>
 </template>
 
@@ -61,12 +63,18 @@ const tab = ref(props.initialTab)
   height: 100%;
 }
 
+.tabs-shell {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
 .tabs {
   flex: 1;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  position: relative;
   padding: 0 12px;
 }
 
@@ -74,11 +82,14 @@ const tab = ref(props.initialTab)
   padding-right: 180px;
 }
 
+/* 参照 tabs-shell（标签行顶部），不再参照 .el-tabs__content，
+   否则按钮会掉到标签行下方、和内容区按钮挤在一起 */
 .panel-tools {
   position: absolute;
   top: 0;
   right: 12px;
-  z-index: 1;
+  height: var(--el-tabs-header-height, 40px);
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 8px;
