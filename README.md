@@ -27,7 +27,7 @@ npm run build    # 产物在 dist/
 后端用同一个目录托管即可（一个进程、一个端口）：
 
 ```bash
-export TCM_API_WEB_DIR=D:/workspace/src/tcm_frontend/dist
+export TCM_API_WEB_DIR=tcm_frontend/dist
 uvicorn tcm_api.app:create_app --factory --port 8000 --workers 1
 # 打开 http://localhost:8000 ，登录后进工作台
 ```
