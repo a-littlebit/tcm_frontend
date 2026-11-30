@@ -1,6 +1,9 @@
 <template>
   <aside class="list">
-    <header><span>本次就诊 · 历史会话 {{ total }}</span></header>
+    <header>
+      <span>本次就诊 · 历史会话 {{ total }}</span>
+      <button @click="addSession">+ 添加会话</button>
+    </header>
     <div v-if="!items.length" class="empty">暂无会话，回患者详情新建就诊</div>
     <button
       v-for="item in items"
@@ -24,12 +27,18 @@
 
 <script setup>
 import { storeToRefs } from 'pinia'
+import { useRouter } from 'vue-router'
 import { useSessionsStore } from '@/stores/sessions'
 
 defineEmits(['select'])
 
 const store = useSessionsStore()
+const router = useRouter()
 const { items, total, currentId } = storeToRefs(store)
+
+function addSession() {
+  router.push({ name: 'patients' })
+}
 
 const STAGE_TEXT = {
   created: '待录入',

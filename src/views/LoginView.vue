@@ -39,7 +39,7 @@ async function submit() {
   try {
     await auth.login(username.value.trim(), password.value)
     const target =
-      typeof route.query.redirect === 'string' ? route.query.redirect : '/'
+      typeof route.query.redirect === 'string' ? route.query.redirect : '/sessions'
     router.replace(target)
   } catch (err) {
     error.value =

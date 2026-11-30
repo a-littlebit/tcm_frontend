@@ -220,7 +220,7 @@ async function savePatient() {
 async function startVisit() {
   try {
     const id = await sessions.create({ title: '本次就诊', patient_id: patientId.value })
-    router.push({ name: 'visit', params: { id: patientId.value, sid: id } })
+    router.push({ name: 'sessions', query: { sid: id } })
   } catch (error) {
     ElMessage.error(error.message)
   }

@@ -12,8 +12,7 @@
         <el-button size="small" @click="openScale">填写疗效量表</el-button>
       </div>
       <div v-if="!sessions.currentId" class="empty">
-        <h2>开始一次门诊</h2>
-        <p>左侧点「+ 新建」，选一位患者，然后描述他/她的症状。</p>
+        <p>选择左侧会话开始对话，或点 + 添加会话</p>
       </div>
 
       <div v-else class="pane">
@@ -105,6 +104,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useCapabilitiesStore } from '@/stores/capabilities'
 import { useSessionsStore } from '@/stores/sessions'
 import { useRunStore } from '@/stores/run'
+import { sessionParams } from './sessions-route'
 
 const sessions = useSessionsStore()
 const router = useRouter()
@@ -120,16 +120,15 @@ const scaleOpen = ref(false)
 const sessionScale = ref(null)
 const advice = ref(null)
 
-const patientId = computed(() => route.params.id || '')
-const patientName = computed(() => {
-  const item = sessions.items.find((s) => s.session_id === sessions.currentId)
-  return item?.patient?.name || ''
-})
+const currentItem = computed(() =>
+  sessions.items.find((s) => s.session_id === sessions.currentId)
+)
+const patientId = computed(() => route.params.id || currentItem.value?.patient?.id || '')
+const patientName = computed(() => currentItem.value?.patient?.name || '')
 
-const currentTitle = computed(() => {
-  const item = sessions.items.find((s) => s.session_id === sessions.currentId)
-  return item?.patient?.name || item?.title || '未命名会话'
-})
+const currentTitle = computed(() =>
+  currentItem.value?.patient?.name || currentItem.value?.title || '未命名会话'
+)
 
 let refreshTimer = null
 
@@ -165,10 +164,11 @@ onMounted(async () => {
   try {
     if (!auth.user) await auth.loadMe()
     await sessions.refreshList()
-    if (route.params.sid) {
-      await select(route.params.sid)
-    } else {
-      // 没有 sid 时只选该患者最近一个未完成的会话；没有就留空态
+    const { sid } = sessionParams(route)
+    if (sid) {
+      await select(sid)
+    } else if (patientId.value) {
+      // 旧路由没有 sid 时选该患者最近一个未完成的会话；没有就留空态
       const mine = sessions.items.filter(
         (item) => item.patient?.id === patientId.value && item.stage !== 'completed'
       )

@@ -9,10 +9,20 @@ const routes = [
   },
   {
     path: '/',
+    redirect: '/sessions'
+  },
+  {
+    path: '/',
     component: () => import('@/layouts/AppShell.vue'),
     children: [
       {
-        path: '',
+        path: 'sessions',
+        name: 'sessions',
+        component: () => import('@/views/WorkspaceView.vue'),
+        meta: { requiresAuth: true }
+      },
+      {
+        path: 'patients',
         name: 'patients',
         component: () => import('@/views/PatientListPage.vue')
       },
@@ -55,12 +65,13 @@ router.beforeEach((to) => {
   if (to.name !== 'login' && !auth.signedIn) {
     return { name: 'login', query: { redirect: to.fullPath } }
   }
-  if (to.name === 'login' && auth.signedIn) return { path: '/' }
+  if (to.name === 'login' && auth.signedIn) return { name: 'sessions' }
   return true
 })
 
 router.afterEach((to) => {
   const titles = {
+    sessions: '会话',
     patients: '患者',
     'patient-detail': '患者详情',
     visit: '本次就诊',

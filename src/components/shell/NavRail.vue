@@ -27,7 +27,8 @@ const router = useRouter()
 const auth = useAuthStore()
 
 const items = [
-  { to: '/', label: '患者', icon: '◉' },
+  { to: '/sessions', label: '会话', icon: '◍' },
+  { to: '/patients', label: '患者', icon: '◉' },
   { to: '/review', label: '回溯', icon: '◔' },
   { to: '/graph', label: '图谱', icon: '◈' }
 ]
@@ -40,7 +41,7 @@ const shortName = computed(() => {
 })
 
 function isActive(item) {
-  if (item.to === '/') {
+  if (item.to === '/patients') {
     return active.value === '/' || active.value.startsWith('/patients')
   }
   return active.value.startsWith(item.to)
