@@ -38,6 +38,16 @@
       </div>
     </div>
 
+    <div v-if="denied.length" class="group denied-group">
+      <h4>患者否认<span class="count">{{ denied.length }}</span></h4>
+      <p class="muted small">只用于追问避重与留档，不参与辨证。</p>
+      <div v-for="row in denied" :key="row.atom_id" class="row removed">
+        <span class="name">{{ row.name }}</span>
+        <span class="source">Agent</span>
+        <span class="small">{{ row.raw }}<template v-if="row.reason"> / {{ row.reason }}</template></span>
+      </div>
+    </div>
+
     <div v-if="mentions.length" class="group mentions">
       <h4>原文摘录<span class="count">{{ mentions.length }}</span></h4>
       <p class="muted small">患者表述，未能对应到知识库原子；只用于红旗校验与留档，不参与辨证。</p>
@@ -85,6 +95,10 @@ const groups = computed(() =>
     axis,
     rows: props.evidence.filter((row) => axisOf(row.atom_id) === axis)
   }))
+)
+
+const denied = computed(() =>
+  props.evidence.filter((row) => row.status === 'denied_by_agent')
 )
 
 const pickerTitle = computed(() =>
@@ -205,6 +219,14 @@ h4 {
 
 .mentions .small {
   font-size: 10px;
+  margin: 0 0 4px;
+}
+
+.denied-group .small {
+  font-size: 10px;
+}
+
+.denied-group p {
   margin: 0 0 4px;
 }
 
