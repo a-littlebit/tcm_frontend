@@ -18,7 +18,7 @@
         <div v-for="(item, i) in advice.adjustments" :key="i" class="adjust">
           <el-tag size="small">{{ item.when }}</el-tag>
           <span>加 {{ item.add.join('、') }}</span>
-          <span class="muted">因 {{ item.matched_atoms.join('、') }}</span>
+          <span class="muted">因 {{ atomText(item.matched_atoms) }}</span>
         </div>
       </el-card>
 
@@ -57,10 +57,17 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { getAdvice } from '@/api/review'
+import { useCatalogStore } from '@/stores/catalog'
+import { atomLabels } from './atom-label'
+
+const catalog = useCatalogStore()
 
 const props = defineProps({ sessionId: { type: String, required: true } })
 const advice = ref(null)
 const loading = ref(true)
+
+onMounted(() => catalog.ensureLoaded())
+const atomText = (ids) => atomLabels(catalog.byId, ids).join('、')
 
 const verdictLabel = computed(() => ({
   continue: '继服原方', adjust: '原方加减', reassess: '重新辨证'
