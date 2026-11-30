@@ -14,6 +14,18 @@
         <span v-if="view.confirmed_atoms">· 命中 {{ view.confirmed_atoms }} 项</span>
       </p>
 
+      <div v-if="evidence.length" class="block">
+        <h4>判据命中</h4>
+        <div v-for="(row, index) in evidence" :key="index" class="evidence-row">
+          <div class="evidence-head">
+            <span class="mark">{{ row.mark }}</span>
+            <span class="kind">{{ row.kindText }}</span>
+            <span>{{ row.text }}</span>
+          </div>
+          <div class="muted evidence-detail">{{ row.detail }}</div>
+        </div>
+      </div>
+
       <div v-if="view.missing && view.missing.length" class="block">
         <h4>还缺这些才能确认</h4>
         <ul>
@@ -49,10 +61,12 @@
 
 <script setup>
 import { computed } from 'vue'
+import { evidenceRows } from './diagnosis-evidence'
 
 const props = defineProps({ view: { type: Object, default: null } })
 
 const flags = computed(() => (props.view && props.view.red_flags) || [])
+const evidence = computed(() => evidenceRows(props.view && props.view.evidence))
 
 const TIER_TEXT = { confirmed: '已确认', suspected: '疑似', excluded: '不成立' }
 const tierText = (tier) => TIER_TEXT[tier] || tier
@@ -106,6 +120,31 @@ ul {
 .candidate em {
   font-style: normal;
   color: var(--muted);
+}
+
+.evidence-row {
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.evidence-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.mark {
+  font-weight: 600;
+}
+
+.kind {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.evidence-detail {
+  font-size: 11px;
+  padding-left: 4px;
 }
 
 .flags {
