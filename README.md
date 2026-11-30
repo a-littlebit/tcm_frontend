@@ -9,7 +9,7 @@ npm install
 npm run dev      # http://localhost:5173，/api 与 /healthz 代理到 :8000
 ```
 
-后端需另起（见 [推理后端 API 文档](../tcm_backend/inference/docs/api.md) 的启动段），必须设置 `TCM_API_JWT_SECRET`（至少 16 字符）。首次联调可用 `/auth/register` 建账号：
+后端需另起（见 [推理后端 API 文档](https://github.com/a-littlebit/tcm_inference_backend/blob/main/docs/api.md) 的启动段），必须设置 `TCM_API_JWT_SECRET`（至少 16 字符）。首次联调可用 `/auth/register` 建账号：
 
 ```bash
 curl -X POST localhost:8000/api/v1/auth/register \
