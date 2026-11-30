@@ -16,8 +16,9 @@
 
 <script setup>
 import { ref } from 'vue'
+import { composerHint } from './composer-state'
 
-defineProps({ disabled: Boolean })
+defineProps({ disabled: Boolean, frozen: Boolean })
 const emit = defineEmits(['submit'])
 
 const text = ref('')
