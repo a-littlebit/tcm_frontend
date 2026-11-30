@@ -25,6 +25,10 @@
       <el-tab-pane label="轨迹" name="trace">
         <TraceTab :messages="snapshot?.messages || []" />
       </el-tab-pane>
+      <div class="panel-tools">
+        <el-button link @click="$emit('back-patient')">← {{ patientName || '返回患者' }}</el-button>
+        <el-button size="small" @click="$emit('open-scale')">填写疗效量表</el-button>
+      </div>
     </el-tabs>
   </section>
 </template>
@@ -38,8 +42,11 @@ import TraceTab from './TraceTab.vue'
 
 const props = defineProps({
   snapshot: { type: Object, default: null },
-  initialTab: { type: String, default: 'evidence' }
+  initialTab: { type: String, default: 'evidence' },
+  patientName: { type: String, default: '' }
 })
+
+defineEmits(['back-patient', 'open-scale'])
 
 // 外部可指定打开的页签（例如从时间轴「查看病历」直接落到 emr）
 const tab = ref(props.initialTab)
@@ -59,7 +66,18 @@ const tab = ref(props.initialTab)
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding: 0 12px;
+  position: relative;
+  padding: 0 180px 0 12px;
+}
+
+.panel-tools {
+  position: absolute;
+  top: 0;
+  right: 12px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 :deep(.el-tabs__content) {

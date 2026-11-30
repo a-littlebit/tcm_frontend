@@ -3,14 +3,6 @@
     <SessionList @select="select" />
 
     <main class="main">
-      <div v-if="sessions.currentId" class="visit-tools">
-        <el-button
-          v-if="patientId"
-          link
-          @click="$router.push({ name: 'patient-detail', params: { id: patientId } })"
-        >← {{ patientName || '返回患者' }}</el-button>
-        <el-button size="small" @click="openScale">填写疗效量表</el-button>
-      </div>
       <div v-if="!sessions.currentId" class="empty">
         <p>选择左侧会话开始对话，或点 + 添加会话</p>
       </div>
@@ -28,6 +20,9 @@
           class="panel"
           :snapshot="sessions.snapshot"
           :initial-tab="route.query.tab || 'evidence'"
+          :patient-name="patientName"
+          @back-patient="$router.push({ name: 'patient-detail', params: { id: patientId } })"
+          @open-scale="openScale"
         >
           <template #evidence>
             <EvidenceTab
@@ -288,8 +283,6 @@ async function removeEvidence(atomId) {
   min-width: 0;
 }
 
-.visit-tools { position: absolute; top: 8px; right: 16px; z-index: 2; }
-.workspace { position: relative; }
 .empty {
   margin: auto;
   text-align: center;
