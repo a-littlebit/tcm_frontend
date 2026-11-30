@@ -6,7 +6,7 @@
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173，/api 与 /healthz 代理到 :8000
+npm run dev      # http://localhost:5173，/api 与 /healthz 代理到 :8765（本地客户端）
 ```
 
 后端需另起（见 [推理后端 API 文档](https://github.com/a-littlebit/tcm_inference_backend/blob/main/docs/api.md) 的启动段），必须设置 `TCM_API_JWT_SECRET`（至少 16 字符）。首次联调可用 `/auth/register` 建账号：
