@@ -21,6 +21,7 @@
 import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { navActive } from './nav-active'
 
 const route = useRoute()
 const router = useRouter()
@@ -41,10 +42,7 @@ const shortName = computed(() => {
 })
 
 function isActive(item) {
-  if (item.to === '/patients') {
-    return active.value === '/' || active.value.startsWith('/patients')
-  }
-  return active.value.startsWith(item.to)
+  return navActive(item.to, active.value)
 }
 
 function logout() {

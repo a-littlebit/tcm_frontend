@@ -12,3 +12,22 @@ describe('sessions route params', () => {
       .toEqual({ sid: 'S2', patientId: 'P1' })
   })
 })
+
+import { navActive } from '@/components/shell/nav-active'
+
+describe('nav highlight', () => {
+  it('旧就诊路由高亮会话，不高亮患者', () => {
+    const path = '/patients/P1/visit/S2'
+    expect(navActive('/sessions', path)).toBe(true)
+    expect(navActive('/patients', path)).toBe(false)
+  })
+  it('患者列表与详情仍高亮患者', () => {
+    expect(navActive('/patients', '/patients')).toBe(true)
+    expect(navActive('/patients', '/patients/P1')).toBe(true)
+    expect(navActive('/sessions', '/patients/P1')).toBe(false)
+  })
+  it('会话页高亮会话', () => {
+    expect(navActive('/sessions', '/sessions')).toBe(true)
+    expect(navActive('/sessions', '/sessions?sid=S1'.split('?')[0])).toBe(true)
+  })
+})
