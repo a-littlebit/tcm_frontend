@@ -31,10 +31,10 @@
       <template #default="{ row }">
         <span v-if="diffOf(row)">
           <el-tag v-for="atom in diffOf(row).added" :key="atom" size="small" type="success">
-            +{{ atom }}
+            +{{ atomLabel(atom) }}
           </el-tag>
           <el-tag v-for="atom in diffOf(row).removed" :key="atom" size="small" type="danger">
-            −{{ atom }}
+            −{{ atomLabel(atom) }}
           </el-tag>
         </span>
         <span v-else class="muted">{{ row.tongue_atoms?.length ? '无变化' : '—' }}</span>
@@ -51,6 +51,17 @@
 </template>
 
 <script setup>
+import { onMounted } from 'vue'
+import { useCatalogStore } from '@/stores/catalog'
+import { atomLabel as labelOf } from './atom-label'
+
+const catalog = useCatalogStore()
+onMounted(() => catalog.ensureLoaded())
+
+function atomLabel(atomId) {
+  return labelOf(catalog.byId, atomId)
+}
+
 const props = defineProps({
   visits: { type: Array, default: () => [] },
   // session_id → { added: [...], removed: [...] }，由后端 trends.tongue 对齐而来
