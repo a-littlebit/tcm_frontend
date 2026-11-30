@@ -13,18 +13,17 @@
         :message="message"
       />
 
-      <div v-if="run.status === 'streaming'" class="live">
-        <div v-if="run.text" class="bubble" v-html="renderedLive" />
-        <ToolCallRow
-          v-for="(call, index) in run.tools"
-          :key="`live-${index}`"
-          :call="call"
-        />
-        <p v-if="!run.text && !run.tools.length" class="thinking">正在思考…</p>
-      </div>
+      <MessageBubble
+        v-for="message in pending"
+        :key="message.key"
+        :role="message.role"
+        :message="message"
+        :tools="message.tools"
+        :temp="message.temp"
+      />
 
       <p v-if="run.error" class="error">{{ run.error }}</p>
-      <p v-if="!messages.length && run.status !== 'streaming'" class="muted">
+      <p v-if="!messages.length && !pending.length && run.status !== 'streaming'" class="muted">
         还没有对话。描述患者的主诉即可开始，例如「胃脘痞满，遇冷加重」。
       </p>
     </div>
@@ -35,10 +34,9 @@
 
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
-import { marked } from 'marked'
 import MessageBubble from './MessageBubble.vue'
-import ToolCallRow from './ToolCallRow.vue'
 import Composer from './Composer.vue'
+import { pendingFromRun } from './pending'
 
 const props = defineProps({
   snapshot: { type: Object, default: null },
@@ -59,19 +57,28 @@ const STAGE_TEXT = {
 }
 
 const scroller = ref(null)
+const draft = ref('')
 const messages = computed(() => props.snapshot?.messages || [])
+const pending = computed(() => pendingFromRun(props.run, draft.value))
 const stageLabel = computed(() => STAGE_TEXT[props.snapshot?.stage] || '')
-const renderedLive = computed(() => marked.parse(props.run.text || ''))
 
 watch(
-  () => [messages.value.length, props.run.text, props.run.tools.length],
+  () => [messages.value.length, pending.value.length, props.run.text, props.run.tools.length],
   async () => {
     await nextTick()
     if (scroller.value) scroller.value.scrollTop = scroller.value.scrollHeight
   }
 )
 
+watch(
+  () => props.run.status,
+  (status) => {
+    if (status === 'done') draft.value = ''
+  }
+)
+
 function send(text) {
+  draft.value = text
   emit('send', text)
 }
 </script>
@@ -103,15 +110,6 @@ function send(text) {
   flex: 1;
   overflow-y: auto;
   padding: 14px;
-}
-
-.live {
-  margin-bottom: 10px;
-}
-
-.thinking {
-  font-size: 12px;
-  color: var(--muted);
 }
 
 .error {

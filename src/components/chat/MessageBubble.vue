@@ -1,12 +1,23 @@
 <template>
-  <div class="bubble" :class="role">
-    <div class="who">{{ role === 'user' ? '医生' : '助理' }}</div>
-    <div v-if="message.content" class="text" v-html="rendered" />
+  <div class="bubble" :class="[role, { temp }]">
+    <div class="who">
+      {{ role === 'user' ? '医生' : '助理' }}
+      <span v-if="temp && role === 'assistant'" class="generating">生成中</span>
+    </div>
+    <div v-if="hasContent" class="text" v-html="rendered" />
     <ToolCallRow
-      v-for="(call, index) in message.tool_calls || []"
-      :key="index"
+      v-for="(call, index) in storedTools"
+      :key="`stored-${index}`"
       :call="toCall(call)"
     />
+    <ToolCallRow
+      v-for="(call, index) in tools"
+      :key="`pending-${index}`"
+      :call="call"
+    />
+    <p v-if="temp && role === 'assistant' && !hasContent && !tools.length" class="thinking">
+      正在思考…
+    </p>
   </div>
 </template>
 
@@ -17,10 +28,14 @@ import ToolCallRow from './ToolCallRow.vue'
 
 const props = defineProps({
   role: { type: String, required: true },
-  message: { type: Object, required: true }
+  message: { type: Object, required: true },
+  tools: { type: Array, default: () => [] },
+  temp: { type: Boolean, default: false }
 })
 
-const rendered = computed(() => marked.parse(props.message.content || ''))
+const storedTools = computed(() => props.message.tool_calls || [])
+const hasContent = computed(() => Boolean(props.message.content || props.message.text))
+const rendered = computed(() => marked.parse(props.message.content || props.message.text || ''))
 
 function toCall(call) {
   return {
@@ -47,10 +62,25 @@ function toCall(call) {
   border-color: #dce7d5;
 }
 
+.bubble.temp {
+  border-style: dashed;
+}
+
 .who {
   font-size: 11px;
   color: var(--muted);
   margin-bottom: 4px;
+}
+
+.generating {
+  margin-left: 8px;
+  color: var(--warn);
+}
+
+.thinking {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .text :deep(p) {
