@@ -1,15 +1,23 @@
 <template>
   <div class="tab">
     <div class="actions">
-      <el-button
-        v-if="tongueAvailable"
-        size="small"
-        type="primary"
-        plain
-        @click="$emit('open-tongue')"
-      >舌象识别</el-button>
       <el-button size="small" @click="open('')">+ 添加</el-button>
       <el-button size="small" @click="open('舌象')">舌象原子</el-button>
+      <el-tooltip
+        :disabled="tongueAvailable"
+        content="算力有限，舌象识别仅支持客户端使用本地算力运行模型"
+        placement="top"
+      >
+        <span class="tongue-entry">
+          <el-button
+            size="small"
+            type="primary"
+            plain
+            :disabled="!tongueAvailable"
+            @click="$emit('open-tongue')"
+          >舌象识别</el-button>
+        </span>
+      </el-tooltip>
       <el-button size="small" @click="open('脉象')">脉象原子</el-button>
       <el-button size="small" @click="$emit('connect-pulse')">连接仪器</el-button>
       <el-button size="small" @click="$emit('open-graph')">在图谱中查看</el-button>
@@ -130,6 +138,10 @@ function onPicked(atomIds) {
 <style scoped>
 .tab {
   font-size: 12px;
+}
+
+.tongue-entry {
+  display: inline-flex;
 }
 
 .actions {
