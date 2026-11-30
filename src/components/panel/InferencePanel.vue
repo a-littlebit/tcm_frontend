@@ -67,7 +67,11 @@ const tab = ref(props.initialTab)
   display: flex;
   flex-direction: column;
   position: relative;
-  padding: 0 180px 0 12px;
+  padding: 0 12px;
+}
+
+:deep(.el-tabs__header) {
+  padding-right: 180px;
 }
 
 .panel-tools {
