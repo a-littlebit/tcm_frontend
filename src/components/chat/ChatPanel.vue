@@ -7,8 +7,8 @@
 
     <div ref="scroller" class="messages">
       <MessageBubble
-        v-for="(message, index) in messages"
-        :key="index"
+        v-for="(message, index) in shownMessages"
+        :key="`saved-${index}`"
         :role="message.role"
         :message="message"
       />
@@ -23,7 +23,7 @@
       />
 
       <p v-if="run.error" class="error">{{ run.error }}</p>
-      <p v-if="!messages.length && !pending.length && run.status !== 'streaming'" class="muted">
+      <p v-if="!shownMessages.length && !pending.length && run.status !== 'streaming'" class="muted">
         还没有对话。描述患者的主诉即可开始，例如「胃脘痞满，遇冷加重」。
       </p>
     </div>
@@ -36,7 +36,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import MessageBubble from './MessageBubble.vue'
 import Composer from './Composer.vue'
-import { pendingFromRun } from './pending'
+import { pendingFromRun, visibleMessages } from './pending'
 
 const props = defineProps({
   snapshot: { type: Object, default: null },
@@ -58,12 +58,17 @@ const STAGE_TEXT = {
 
 const scroller = ref(null)
 const draft = ref('')
+// 本轮开始前的快照消息数：生成期间后端会实时写入带 tool_calls 的 AI 消息，
+// 若与 pending 气泡同时渲染，工具卡会出现两遍。
+const baseline = ref(null)
 const messages = computed(() => props.snapshot?.messages || [])
+const running = computed(() => props.run.status === 'streaming' || props.run.status === 'error')
+const shownMessages = computed(() => visibleMessages(messages.value, baseline.value, running.value))
 const pending = computed(() => pendingFromRun(props.run, draft.value))
 const stageLabel = computed(() => STAGE_TEXT[props.snapshot?.stage] || '')
 
 watch(
-  () => [messages.value.length, pending.value.length, props.run.text, props.run.tools.length],
+  () => [shownMessages.value.length, pending.value.length, props.run.text, props.run.tools.length],
   async () => {
     await nextTick()
     if (scroller.value) scroller.value.scrollTop = scroller.value.scrollHeight
@@ -74,10 +79,16 @@ watch(
   () => props.run.status,
   (status) => {
     if (status === 'done') draft.value = ''
-  }
+    // attach 到进行中的一轮时没有经过 send()，在这里补基线
+    if (status === 'streaming' && baseline.value === null) {
+      baseline.value = messages.value.length
+    }
+  },
+  { immediate: true }
 )
 
 function send(text) {
+  baseline.value = messages.value.length
   draft.value = text
   emit('send', text)
 }
