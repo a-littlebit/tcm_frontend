@@ -2,11 +2,6 @@
   <div class="login-page">
     <form class="login-card" @submit.prevent="submit">
       <h1>智脉脾胃 · 医生端</h1>
-      <p class="hint">
-        {{ mode === 'register'
-          ? '演示环境可自行注册；正式环境请用机构分配的账号'
-          : '用机构分配的账号登录' }}
-      </p>
       <input
         v-if="mode === 'register'"
         v-model="displayName"
@@ -24,7 +19,7 @@
                    : (mode === 'register' ? '注册并进入' : '登录') }}
       </button>
       <button type="button" class="switch" @click="toggleMode">
-        {{ mode === 'register' ? '已有账号？去登录' : '演示环境？注册新账号' }}
+        {{ mode === 'register' ? '已有账号？去登录' : '还没账号？去注册' }}
       </button>
       <p v-if="error" class="error">{{ error }}</p>
     </form>
@@ -97,12 +92,6 @@ async function submit() {
 h1 {
   font-size: 18px;
   margin: 0;
-}
-
-.hint {
-  font-size: 12px;
-  color: var(--muted);
-  margin: 0 0 8px;
 }
 
 input {
