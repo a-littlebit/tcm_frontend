@@ -10,6 +10,9 @@ export const getSnapshot = (sessionId) => http.get(`/sessions/${sessionId}`)
 export const patchEvidence = (sessionId, payload) =>
   http.patch(`/sessions/${sessionId}/evidence`, payload)
 
+export const selectFormula = (sessionId, name) =>
+  http.patch(`/sessions/${sessionId}/formula-selection`, { name })
+
 export const postModality = (sessionId, payload) =>
   http.post(`/sessions/${sessionId}/modality`, payload)
 

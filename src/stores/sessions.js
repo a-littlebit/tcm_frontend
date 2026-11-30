@@ -1,5 +1,10 @@
 import { defineStore } from 'pinia'
-import { createSession, getSnapshot, listSessions } from '@/api/sessions'
+import {
+  createSession,
+  getSnapshot,
+  listSessions,
+  selectFormula
+} from '@/api/sessions'
 
 export const useSessionsStore = defineStore('sessions', {
   state: () => ({
@@ -32,6 +37,10 @@ export const useSessionsStore = defineStore('sessions', {
     async reloadSnapshot() {
       if (!this.currentId) return null
       this.snapshot = await getSnapshot(this.currentId)
+      return this.snapshot
+    },
+    async selectFormula(name) {
+      this.snapshot = await selectFormula(this.currentId, name)
       return this.snapshot
     },
     async create(payload) {
