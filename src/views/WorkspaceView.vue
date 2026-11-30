@@ -188,6 +188,10 @@ async function select(sessionId) {
 
 async function send(text) {
   if (!sessions.currentId) return
+  if (sessions.snapshot?.frozen) {
+    ElMessage.warning('会话已中断或结束，请新建会话')
+    return
+  }
   await run.send(sessions.currentId, text, runHooks())
 }
 

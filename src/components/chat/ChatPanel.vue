@@ -28,7 +28,11 @@
       </p>
     </div>
 
-    <Composer :disabled="run.status === 'streaming' || busy" @submit="send" />
+    <Composer
+      :disabled="composerDisabled({ frozen: Boolean(snapshot?.frozen), busy: busy || run.status === 'streaming' })"
+      :frozen="Boolean(snapshot?.frozen)"
+      @submit="send"
+    />
   </section>
 </template>
 
@@ -37,6 +41,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import MessageBubble from './MessageBubble.vue'
 import Composer from './Composer.vue'
 import { pendingFromRun, visibleMessages } from './pending'
+import { composerDisabled } from './composer-state'
 
 const props = defineProps({
   snapshot: { type: Object, default: null },

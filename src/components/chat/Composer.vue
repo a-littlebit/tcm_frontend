@@ -8,7 +8,7 @@
       @keydown.enter.exact.prevent="send"
     />
     <div class="bar">
-      <span class="hint">{{ disabled ? '正在生成…' : 'Enter 发送' }}</span>
+      <span class="hint">{{ composerHint({ frozen, busy: disabled }) }}</span>
       <button type="submit" :disabled="disabled || !text.trim()">发送</button>
     </div>
   </form>
