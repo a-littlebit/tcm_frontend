@@ -15,7 +15,7 @@
       </el-table-column>
       <el-table-column label="原子">
         <template #default="{ row }">
-          {{ (row.atom_ids || []).join('、') || '平' }}
+          {{ atomText(row.atom_ids) || '平' }}
         </template>
       </el-table-column>
     </el-table>
@@ -32,7 +32,7 @@
             {{ handFull(current.hand_right) }}
           </el-descriptions-item>
           <el-descriptions-item label="原子">
-            {{ (current.atom_ids || []).join('、') || '平脉，无原子' }}
+            {{ atomText(current.atom_ids) || '平脉，无原子' }}
           </el-descriptions-item>
           <el-descriptions-item label="未识别">
             {{ (current.unmapped || []).join('、') || '无' }}
@@ -49,12 +49,19 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { listPulseRecords } from '@/api/review'
+import { useCatalogStore } from '@/stores/catalog'
+import { atomLabels } from './atom-label'
+
+const catalog = useCatalogStore()
 
 const props = defineProps({ patientId: { type: String, required: true } })
 const records = ref([])
 const range = ref([])
 const detailOpen = ref(false)
 const current = ref(null)
+
+onMounted(() => catalog.ensureLoaded())
+const atomText = (ids) => atomLabels(catalog.byId, ids).join('、')
 
 const short = (value) => String(value || '').slice(0, 10)
 const handSummary = (hand) =>

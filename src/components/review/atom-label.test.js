@@ -9,3 +9,12 @@ describe('atomLabel', () => {
     expect(atomLabel({}, 'L1-X999')).toBe('L1-X999')
   })
 })
+
+import { atomLabels } from './atom-label'
+
+describe('atomLabels', () => {
+  it('一组 id 全部转成名称，未知 id 原样保留', () => {
+    expect(atomLabels({ 'L1-T001': { name: '舌淡' } }, ['L1-T001', 'L1-X9']))
+      .toEqual(['舌淡', 'L1-X9'])
+  })
+})

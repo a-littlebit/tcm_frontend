@@ -15,7 +15,7 @@
     </div>
     <div v-if="visit.tongue_atoms?.length" class="tags">
       <el-tag v-for="atom in visit.tongue_atoms" :key="atom" size="small" type="info">
-        {{ atom }}
+        {{ atomLabel(atom) }}
       </el-tag>
     </div>
     <div class="buttons">
@@ -31,6 +31,14 @@
 </template>
 
 <script setup>
+import { onMounted } from 'vue'
+import { useCatalogStore } from '@/stores/catalog'
+import { atomLabel as labelOf } from './atom-label'
+
+const catalog = useCatalogStore()
+onMounted(() => catalog.ensureLoaded())
+const atomLabel = (id) => labelOf(catalog.byId, id)
+
 defineProps({ visit: { type: Object, required: true } })
 defineEmits(['emr', 'advice', 'continue'])
 const shortDate = (value) => String(value || '').slice(0, 10)

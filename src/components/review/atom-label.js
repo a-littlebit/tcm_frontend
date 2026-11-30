@@ -2,3 +2,8 @@
 export function atomLabel(byId, atomId) {
   return byId?.[atomId]?.name || atomId
 }
+
+
+export function atomLabels(byId, ids = []) {
+  return (ids || []).map((id) => atomLabel(byId, id))
+}
