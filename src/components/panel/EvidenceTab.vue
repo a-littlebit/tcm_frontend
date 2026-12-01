@@ -5,7 +5,9 @@
       <el-button size="small" @click="open('舌象')">舌象原子</el-button>
       <el-tooltip
         :disabled="tongueAvailable"
-        content="算力有限，舌象识别仅支持客户端使用本地算力运行模型"
+        :content="tongueHint"
+        raw-content
+        enterable
         placement="top"
       >
         <span class="tongue-entry">
@@ -91,6 +93,15 @@ const emit = defineEmits(['add', 'remove', 'connect-pulse', 'open-graph', 'open-
 
 const pickerOpen = ref(false)
 const pickerAxis = ref('')
+
+// 舌象能力只在客户端可用，网页端是禁用态：提示里带上工作区入口，方便去找部署说明
+const WORKSPACE_URL = 'https://github.com/a-littlebit/tcm-workspace'
+const tongueHint =
+  '<div style="max-width:240px;line-height:1.6">' +
+  '算力有限，舌象识别仅支持客户端使用本地算力运行模型。<br />' +
+  `参见：<a href="${WORKSPACE_URL}" target="_blank" rel="noopener noreferrer" ` +
+  'style="color:#8fd3ff;text-decoration:underline;word-break:break-all">' +
+  `${WORKSPACE_URL}</a></div>`
 
 const axisOf = (atomId) => {
   if (atomId.startsWith('L1-T')) return '舌象'
