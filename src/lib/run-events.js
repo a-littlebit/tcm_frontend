@@ -1,5 +1,13 @@
 export function emptyRun() {
-  return { runId: null, turn: 0, status: 'idle', text: '', tools: [], error: '' }
+  return {
+    runId: null,
+    turn: 0,
+    status: 'idle',
+    text: '',
+    tools: [],
+    error: '',
+    errorCode: ''
+  }
 }
 
 export function applyEvent(run, event) {
@@ -45,6 +53,7 @@ export function applyEvent(run, event) {
     }
     case 'error':
       next.error = data.text || data.message || '生成失败'
+      next.errorCode = data.code || ''
       break
     case 'done':
       next.status = 'done'

@@ -13,7 +13,12 @@
     </router-link>
     <div class="spacer" />
     <div class="doctor">{{ shortName }}</div>
+    <button class="item as-button" :title="llmHint" @click="llm.open()">
+      <span class="icon">{{ llm.configured ? '◐' : '◑' }}</span>
+      <span class="text">模型</span>
+    </button>
     <button class="item as-button" @click="logout">退出</button>
+    <LlmConfigDialog />
   </nav>
 </template>
 
@@ -21,11 +26,14 @@
 import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useLlmStore } from '@/stores/llm'
+import LlmConfigDialog from './LlmConfigDialog.vue'
 import { navActive } from './nav-active'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
+const llm = useLlmStore()
 
 const items = [
   { to: '/sessions', label: '会话', icon: '◍' },
@@ -41,17 +49,26 @@ const shortName = computed(() => {
   return (user.display_name || user.username || '').slice(0, 6)
 })
 
+const llmHint = computed(() => {
+  if (!llm.loaded) return '大模型设置'
+  if (llm.source === 'custom') return `自定义模型：${llm.status.model}`
+  if (llm.source === 'env') return '使用服务端默认模型'
+  return '未配置大模型，点击设置'
+})
+
 function isActive(item) {
   return navActive(item.to, active.value)
 }
 
 function logout() {
   auth.logout()
+  llm.$reset()
   router.replace({ name: 'login' })
 }
 
 onMounted(() => {
   if (!auth.user) auth.loadMe().catch(() => {})
+  llm.ensureLoaded()
 })
 </script>
 

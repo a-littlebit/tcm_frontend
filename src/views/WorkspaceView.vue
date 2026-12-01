@@ -97,6 +97,7 @@ import { getAdvice } from '@/api/review'
 import AdvicePanel from '@/components/review/AdvicePanel.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useCapabilitiesStore } from '@/stores/capabilities'
+import { useLlmStore } from '@/stores/llm'
 import { useSessionsStore } from '@/stores/sessions'
 import { useRunStore } from '@/stores/run'
 import { sessionParams } from './sessions-route'
@@ -107,6 +108,7 @@ const route = useRoute()
 const run = useRunStore()
 const auth = useAuthStore()
 const capabilities = useCapabilitiesStore()
+const llm = useLlmStore()
 const unmapped = ref([])
 const pulseOpen = ref(false)
 const tongueOpen = ref(false)
@@ -137,6 +139,10 @@ function scheduleRefresh() {
 function runHooks() {
   return {
     onStateChanged: scheduleRefresh,
+    onError: (error) => {
+      // 发送前可能还没拉到配置状态，服务端 503 兜底：直接把设置弹出来
+      if (error?.code === 'llm_unavailable') promptLlmConfig()
+    },
     onDone: async () => {
       try {
         await sessions.reloadSnapshot()
@@ -149,7 +155,13 @@ function runHooks() {
   }
 }
 
+function promptLlmConfig() {
+  ElMessage.warning('还没有可用的大模型 API，请先填写 Base URL、模型 ID 与 API Key')
+  llm.open()
+}
+
 onMounted(async () => {
+  llm.ensureLoaded()
   try {
     const response = await fetch('/emr_template.html', { cache: 'no-cache' })
     templateHtml.value = response.ok ? await response.text() : ''
@@ -192,7 +204,13 @@ async function send(text) {
     ElMessage.warning('会话已中断或结束，请新建会话')
     return
   }
+  // 没配模型就别把消息发出去：否则用户看到的是一个空回合 + 一句报错
+  if (!llm.configured) {
+    promptLlmConfig()
+    return
+  }
   await run.send(sessions.currentId, text, runHooks())
+  if (run.run.errorCode === 'llm_unavailable') promptLlmConfig()
 }
 
 async function addEvidence(atomIds) {
