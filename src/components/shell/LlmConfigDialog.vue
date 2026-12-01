@@ -52,7 +52,9 @@
           :placeholder="llm.isCustom ? '不修改就留空' : 'sk-...'"
           autocomplete="off"
         />
-        <p class="hint">密钥保存在本机数据库，仅用于代你调用该端点，不会回显。</p>
+        <p class="hint">
+          不同账号密钥互相隔离，仅用于代你调用该端点，不会回显。
+        </p>
       </el-form-item>
     </el-form>
 
@@ -69,7 +71,14 @@
         </el-button>
         <span class="grow" />
         <el-button @click="visible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="submit">保存</el-button>
+        <el-button
+          type="primary"
+          :loading="saving"
+          :disabled="!canSave"
+          @click="submit"
+        >
+          保存
+        </el-button>
       </div>
     </template>
   </el-dialog>
@@ -86,6 +95,15 @@ const clearing = ref(false)
 
 const status = computed(() => llm.status)
 const form = reactive({ base_url: '', model: '', api_key: '' })
+
+// 缺 Base URL 存进去，后端只会拿默认 OpenAI 端点去连，表现为长时间无响应。
+// 这里直接禁用保存，别让半套配置落库。
+const canSave = computed(
+  () =>
+    Boolean(form.base_url.trim()) &&
+    Boolean(form.model.trim()) &&
+    (llm.isCustom || Boolean(form.api_key.trim()))
+)
 
 const visible = computed({
   get: () => llm.dialogOpen,
