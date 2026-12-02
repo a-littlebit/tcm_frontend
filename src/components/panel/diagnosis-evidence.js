@@ -1,4 +1,9 @@
-const KIND_TEXT = { primary: '主症', secondary: '次症' }
+const KIND_TEXT = {
+  primary: '主症',
+  secondary: '次症',
+  tongue: '舌象',
+  pulse: '脉象'
+}
 
 const names = (list) => (Array.isArray(list) && list.length ? list.join('、') : '无')
 
@@ -12,6 +17,8 @@ export function evidenceRows(evidence) {
   return evidence.map((item) => {
     const satisfied = Boolean(item.satisfied)
     return {
+      kind: item.kind,
+      satisfied,
       mark: satisfied ? '✓' : '✗',
       kindText: KIND_TEXT[item.kind] || item.kind,
       text: item.text,

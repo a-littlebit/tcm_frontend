@@ -11,12 +11,27 @@
       </h3>
       <p class="muted">
         证据充分度：{{ view.sufficiency === 'sufficient' ? '充分' : '尚不充分' }}
-        <span v-if="view.confirmed_atoms">· 命中 {{ view.confirmed_atoms }} 项</span>
+        <span>· 症状判据命中 {{ symptomHits }} 项</span>
+        <span v-if="modalityRows.length">
+          · 舌脉 {{ modalityHits }}/{{ modalityRows.length }} 项（不参与判定）
+        </span>
       </p>
 
-      <div v-if="evidence.length" class="block">
+      <div v-if="symptomRows.length" class="block">
         <h4>判据命中</h4>
-        <div v-for="(row, index) in evidence" :key="index" class="evidence-row">
+        <div v-for="(row, index) in symptomRows" :key="index" class="evidence-row">
+          <div class="evidence-head">
+            <span class="mark">{{ row.mark }}</span>
+            <span class="kind">{{ row.kindText }}</span>
+            <span>{{ row.text }}</span>
+          </div>
+          <div class="muted evidence-detail">{{ row.detail }}</div>
+        </div>
+      </div>
+
+      <div v-if="modalityRows.length" class="block">
+        <h4>舌脉参考<span class="hint">不参与判定</span></h4>
+        <div v-for="(row, index) in modalityRows" :key="index" class="evidence-row">
           <div class="evidence-head">
             <span class="mark">{{ row.mark }}</span>
             <span class="kind">{{ row.kindText }}</span>
@@ -69,6 +84,18 @@ const props = defineProps({ view: { type: Object, default: null } })
 
 const flags = computed(() => (props.view && props.view.red_flags) || [])
 const evidence = computed(() => evidenceRows(props.view && props.view.evidence))
+const symptomRows = computed(() =>
+  evidence.value.filter((row) => row.kind === 'primary' || row.kind === 'secondary')
+)
+const modalityRows = computed(() =>
+  evidence.value.filter((row) => row.kind === 'tongue' || row.kind === 'pulse')
+)
+const symptomHits = computed(
+  () => symptomRows.value.filter((row) => row.satisfied).length
+)
+const modalityHits = computed(
+  () => modalityRows.value.filter((row) => row.satisfied).length
+)
 
 const TIER_TEXT = { confirmed: '已确认', suspected: '疑似', excluded: '不成立' }
 const tierText = (tier) => TIER_TEXT[tier] || tier
@@ -107,6 +134,12 @@ h4 {
   margin: 0 0 4px;
   color: var(--muted);
   font-weight: 500;
+}
+
+h4 .hint {
+  margin-left: 6px;
+  font-weight: 400;
+  opacity: 0.8;
 }
 
 ul {

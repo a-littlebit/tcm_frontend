@@ -36,24 +36,32 @@ describe('evidenceRows', () => {
   it('按原顺序输出 mark / kindText / text / detail', () => {
     expect(evidenceRows(evidence)).toEqual([
       {
+        kind: 'primary',
+        satisfied: true,
         mark: '✓',
         kindText: '主症',
         text: '胃脘隐痛',
         detail: '命中：胃脘隐痛、喜温喜按'
       },
       {
+        kind: 'primary',
+        satisfied: false,
         mark: '✗',
         kindText: '主症',
         text: '胃脘灼痛',
         detail: '缺：胸胁胀满、口苦'
       },
       {
+        kind: 'secondary',
+        satisfied: true,
         mark: '✓',
         kindText: '次症',
         text: '口干',
         detail: '命中：无'
       },
       {
+        kind: 'secondary',
+        satisfied: false,
         mark: '✗',
         kindText: '次症',
         text: '嘈杂吞酸',
@@ -109,5 +117,18 @@ describe('evidenceRows', () => {
     ])
 
     expect(row.kindText).toBe('other')
+  })
+})
+
+
+describe('舌脉参考', () => {
+  it('舌象/脉象用中文标签，不再显示英文 kind', () => {
+    const rows = evidenceRows([
+      { kind: 'tongue', text: '舌淡', satisfied: true, hit_names: ['舌淡'], missing: [] },
+      { kind: 'pulse', text: '脉细', satisfied: false, hit_names: [], missing: ['脉细'] }
+    ])
+
+    expect(rows.map((row) => row.kindText)).toEqual(['舌象', '脉象'])
+    expect(rows.map((row) => row.satisfied)).toEqual([true, false])
   })
 })
