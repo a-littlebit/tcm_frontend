@@ -16,15 +16,19 @@ export function evidenceRows(evidence) {
 
   return evidence.map((item) => {
     const satisfied = Boolean(item.satisfied)
+    const blocked = Boolean(item.blocked)
     return {
       kind: item.kind,
       satisfied,
-      mark: satisfied ? '✓' : '✗',
+      blocked,
+      mark: blocked ? '⊘' : satisfied ? '✓' : '✗',
       kindText: KIND_TEXT[item.kind] || item.kind,
       text: item.text,
-      detail: satisfied
-        ? `命中：${names(item.hit_names)}`
-        : `缺：${names(item.missing)}`
+      detail: blocked
+        ? '已被患者否认，不参与辨证；需医生改判'
+        : satisfied
+          ? `命中：${names(item.hit_names)}`
+          : `缺：${names(item.missing)}`
     }
   })
 }

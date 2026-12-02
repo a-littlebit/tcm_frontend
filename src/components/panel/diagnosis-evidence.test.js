@@ -38,6 +38,7 @@ describe('evidenceRows', () => {
       {
         kind: 'primary',
         satisfied: true,
+        blocked: false,
         mark: '✓',
         kindText: '主症',
         text: '胃脘隐痛',
@@ -46,6 +47,7 @@ describe('evidenceRows', () => {
       {
         kind: 'primary',
         satisfied: false,
+        blocked: false,
         mark: '✗',
         kindText: '主症',
         text: '胃脘灼痛',
@@ -54,6 +56,7 @@ describe('evidenceRows', () => {
       {
         kind: 'secondary',
         satisfied: true,
+        blocked: false,
         mark: '✓',
         kindText: '次症',
         text: '口干',
@@ -62,6 +65,7 @@ describe('evidenceRows', () => {
       {
         kind: 'secondary',
         satisfied: false,
+        blocked: false,
         mark: '✗',
         kindText: '次症',
         text: '嘈杂吞酸',
@@ -130,5 +134,20 @@ describe('舌脉参考', () => {
 
     expect(rows.map((row) => row.kindText)).toEqual(['舌象', '脉象'])
     expect(rows.map((row) => row.satisfied)).toEqual([true, false])
+  })
+})
+
+
+describe('已被否认的判据', () => {
+  it('用 ⊘ 标记并提示需医生改判，而不是显示「缺」', () => {
+    const [row] = evidenceRows([
+      {
+        kind: 'primary', text: '脘腹痞满或疼痛', satisfied: false,
+        blocked: true, hit_names: [], missing: []
+      }
+    ])
+
+    expect(row.mark).toBe('⊘')
+    expect(row.detail).toBe('已被患者否认，不参与辨证；需医生改判')
   })
 })
