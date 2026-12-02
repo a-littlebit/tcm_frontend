@@ -10,3 +10,13 @@ export function compositeNames(composite) {
   const names = composite && composite.names
   return names && names.length ? names.join('、') : '多个证型'
 }
+
+// 候选行第二行：主/次症命中数与已命中判据，便于横向比较。
+export function candidateHitText(candidate) {
+  if (!candidate) return ''
+  const primary = `${candidate.m ?? 0}/${candidate.min_primary ?? 2}`
+  const secondary = `${candidate.s ?? 0}/${candidate.min_secondary ?? 2}`
+  const hits = Array.isArray(candidate.hits) ? candidate.hits : []
+  return `主症 ${primary} · 次症 ${secondary}` +
+    (hits.length ? ` · 命中：${hits.slice(0, 4).join('、')}` : '')
+}

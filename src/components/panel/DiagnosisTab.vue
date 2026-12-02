@@ -51,8 +51,11 @@
       <div v-if="view.candidates && view.candidates.length" class="block">
         <h4>候选</h4>
         <div v-for="candidate in view.candidates" :key="candidate.syndrome_id" class="candidate">
-          <span>{{ candidate.name }}</span>
-          <em>{{ tierText(candidate.tier) }} · {{ needText(candidate.need) }}</em>
+          <div class="candidate-head">
+            <span>{{ candidate.name }}</span>
+            <em>{{ tierText(candidate.tier) }} · {{ needText(candidate.need) }}</em>
+          </div>
+          <div class="muted candidate-hits">{{ candidateHitText(candidate) }}</div>
         </div>
       </div>
 
@@ -78,7 +81,7 @@
 <script setup>
 import { computed } from 'vue'
 import { evidenceRows } from './diagnosis-evidence'
-import { compositeNames as namesOf, needText } from './diagnosis-need'
+import { candidateHitText, compositeNames as namesOf, needText } from './diagnosis-need'
 
 const props = defineProps({ view: { type: Object, default: null } })
 
@@ -149,10 +152,19 @@ ul {
 }
 
 .candidate {
-  display: flex;
-  justify-content: space-between;
   padding: 4px 0;
   border-bottom: 1px dashed var(--line);
+}
+
+.candidate-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.candidate-hits {
+  font-size: 11px;
+  line-height: 1.6;
 }
 
 .candidate em {
