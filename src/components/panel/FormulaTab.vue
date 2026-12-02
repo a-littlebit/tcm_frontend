@@ -101,7 +101,12 @@
       <p class="muted small">原文剂量未校订，不可直接照用。</p>
     </div>
 
-    <p v-if="!hasFormula" class="muted">还没有方剂结论。证据充分后，助理会调用 recommend_formulas。</p>
+    <div v-if="!hasFormula && composite" class="block warn">
+      <h4>疑似复合证型</h4>
+      <p>{{ compositeNames }} 同时成立，需医生鉴别，暂不出方。</p>
+      <p class="muted small">请在「辨证」页签确认证型后再出方。</p>
+    </div>
+    <p v-else-if="!hasFormula" class="muted">还没有方剂结论。证据充分后，助理会调用 recommend_formulas。</p>
   </div>
 </template>
 
@@ -109,6 +114,7 @@
 import { computed } from 'vue'
 import { useSessionsStore } from '@/stores/sessions'
 import { candidateList, selectionLabel } from './formula-selection'
+import { compositeNames as namesOf } from './diagnosis-need'
 
 const props = defineProps({
   view: { type: Object, default: null },
@@ -151,6 +157,10 @@ function onSelect(name) {
 const hasFormula = computed(() =>
   Boolean(props.view && (props.view.primary || (props.view.backup && props.view.backup.length)))
 )
+
+// 复合证型时后端不出方，面板要说明原因，而不是显示「还没有结论」。
+const composite = computed(() => sessions.snapshot?.diagnosis?.composite || null)
+const compositeNames = computed(() => namesOf(composite.value))
 </script>
 
 <style scoped>

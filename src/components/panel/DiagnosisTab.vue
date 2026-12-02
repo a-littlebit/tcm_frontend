@@ -37,19 +37,20 @@
         <h4>候选</h4>
         <div v-for="candidate in view.candidates" :key="candidate.syndrome_id" class="candidate">
           <span>{{ candidate.name }}</span>
-          <em>{{ tierText(candidate.tier) }} · {{ candidate.score }}</em>
+          <em>{{ tierText(candidate.tier) }} · {{ needText(candidate.need) }}</em>
         </div>
       </div>
 
-      <div v-if="view.composite" class="block">
-        <h4>复合提示</h4>
-        <p>
-          {{ view.composite.primary_name }} 与 {{ view.composite.secondary_name }}
-          得分接近（差 {{ view.composite.gap }}）{{ view.composite.tie ? '，当前证据无法区分' : '' }}
-        </p>
-        <ul v-if="view.composite.discriminators && view.composite.discriminators.length">
-          <li v-for="item in view.composite.discriminators" :key="item">{{ item }}</li>
-        </ul>
+      <div v-if="view.composite" class="block composite">
+        <h4>疑似复合证型</h4>
+        <p>{{ compositeNames }} 同时成立，需医生介入，暂不出方。</p>
+        <template v-if="discriminators.length">
+          <p class="muted">可参考的鉴别项：</p>
+          <ul>
+            <li v-for="item in discriminators" :key="item">{{ item }}</li>
+          </ul>
+        </template>
+        <p v-else class="muted">两证判据完全重叠，追问无法区分，请人工判断。</p>
       </div>
     </template>
 
@@ -62,6 +63,7 @@
 <script setup>
 import { computed } from 'vue'
 import { evidenceRows } from './diagnosis-evidence'
+import { compositeNames as namesOf, needText } from './diagnosis-need'
 
 const props = defineProps({ view: { type: Object, default: null } })
 
@@ -70,6 +72,9 @@ const evidence = computed(() => evidenceRows(props.view && props.view.evidence))
 
 const TIER_TEXT = { confirmed: '已确认', suspected: '疑似', excluded: '不成立' }
 const tierText = (tier) => TIER_TEXT[tier] || tier
+
+const compositeNames = computed(() => namesOf(props.view?.composite))
+const discriminators = computed(() => props.view?.composite?.discriminators || [])
 </script>
 
 <style scoped>
