@@ -13,7 +13,7 @@
         证据充分度：{{ view.sufficiency === 'sufficient' ? '充分' : '尚不充分' }}
         <span>· 症状判据命中 {{ symptomHits }} 项</span>
         <span v-if="modalityRows.length">
-          · 舌脉 {{ modalityHits }}/{{ modalityRows.length }} 项（不参与判定）
+          · 舌脉 {{ modalityHits }}/{{ modalityRows.length }} 项（舌脉参考相关指南不参与系统判定）
         </span>
       </p>
 
@@ -30,7 +30,7 @@
       </div>
 
       <div v-if="modalityRows.length" class="block">
-        <h4>舌脉参考<span class="hint">不参与判定</span></h4>
+        <h4>舌脉参考<span class="hint">相关指南不参与系统判定</span></h4>
         <div v-for="(row, index) in modalityRows" :key="index" class="evidence-row">
           <div class="evidence-head">
             <span class="mark">{{ row.mark }}</span>
